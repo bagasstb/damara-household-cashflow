@@ -26,14 +26,14 @@ const SHEETS: SheetConfig[] = [
     name: "Januari",
     gid: "785117583",
     cycleId: "adf25554-3000-45d2-b4c7-32af8ac7d4d1",
-    startDate: "2025-12-24",
-    endDate: "2026-01-22",
+    startDate: "2025-12-25",
+    endDate: "2026-01-24",
   },
   {
     name: "Februari",
     gid: "1940177080",
     cycleId: "c53e05a8-27b2-4d56-a070-664dc2d88701",
-    startDate: "2026-01-23",
+    startDate: "2026-01-25",
     endDate: "2026-02-24",
   },
   {

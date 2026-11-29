@@ -17,10 +17,7 @@ function generateCycleName(month: number, year: number): string {
 function getOccupiedMonths(cycles: { start_date: string; end_date: string }[]): Set<string> {
   const occupied = new Set<string>();
   cycles.forEach((c) => {
-    if (!c.start_date) return;
-    const [y, m] = c.start_date.split("-");
-    occupied.add(`${y}-${m}`);
-    // Also mark end_date's month
+    // Each cycle represents Month B (the month of its end_date)
     if (c.end_date) {
       const [ey, em] = c.end_date.split("-");
       occupied.add(`${ey}-${em}`);
@@ -59,34 +56,14 @@ function NewCycleModal({ onClose, cycles }: NewCycleModalProps) {
   const occupiedMonths = getOccupiedMonths(cycles);
   const next12 = getNext12Months().filter((m) => !occupiedMonths.has(m.key));
 
-  // Derive start/end dates from selected month + last cycle's end_date
-  const lastCycle = cycles.length > 0
-    ? cycles.reduce((latest, c) =>
-        new Date(c.end_date) > new Date(latest.end_date) ? c : latest
-      , cycles[0])
-    : null;
-
   function getDates(year: number, month: number): { start: string; end: string; name: string } {
-    let startDate: Date;
+    // Window: 25th of month A (previous month) to 24th of month B (selected cycle month)
+    const yearA = month === 1 ? year - 1 : year;
+    const monthA = month === 1 ? 12 : month - 1;
 
-    if (lastCycle?.end_date) {
-      // start = day after last cycle's end_date
-      const lastEnd = new Date(lastCycle.end_date);
-      lastEnd.setDate(lastEnd.getDate() + 1);
-      startDate = lastEnd;
-    } else {
-      // Fallback: 1st of the month
-      startDate = new Date(year, month - 1, 1);
-    }
+    const start = `${yearA}-${String(monthA).padStart(2, "0")}-25`;
+    const end = `${year}-${String(month).padStart(2, "0")}-24`;
 
-    const endDate = new Date(startDate);
-    endDate.setDate(endDate.getDate() + 29); // 30 days total
-
-    const fmt = (d: Date) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-    const start = fmt(startDate);
-    const end = fmt(endDate);
     return { start, end, name: generateCycleName(month, year) };
   }
 
