@@ -2,7 +2,19 @@
 
 import { createClient } from "@supabase/supabase-js";
 
-const SHEET_ID = "1LXCb3PtJOds7wZK9gM5r56MpljuZ6Gnkbm5ESNGKnhA";
+const SHEET_ID_2026 = "1LXCb3PtJOds7wZK9gM5r56MpljuZ6Gnkbm5ESNGKnhA";
+const SHEET_ID_2027 = "1a1QSLARqopFNV7AGWic06KPfluPgeO2LhhJbM8V2bnc";
+
+function getSpreadsheetConfigForCycle(endDate: string): {
+  spreadsheetId: string;
+  isVerticalLayout: boolean;
+} {
+  const is2027OrLater = Boolean(endDate && endDate >= "2027-01-01");
+  return {
+    spreadsheetId: is2027OrLater ? SHEET_ID_2027 : SHEET_ID_2026,
+    isVerticalLayout: is2027OrLater,
+  };
+}
 
 // Helper to create a supabase client (uses server-side env vars)
 function getSupabase() {
@@ -19,6 +31,8 @@ export interface SheetConfig {
   cycleId: string;
   startDate: string;
   endDate: string;
+  spreadsheetId?: string;
+  isVerticalLayout?: boolean;
 }
 
 const SHEETS: SheetConfig[] = [
@@ -82,18 +96,21 @@ export async function getSheetsList(): Promise<SheetConfig[]> {
   const map = new Map<string, SheetConfig>();
   // 1. Seed with static sheets
   for (const s of SHEETS) {
-    map.set(s.cycleId, s);
+    const cfg = getSpreadsheetConfigForCycle(s.endDate);
+    map.set(s.cycleId, { ...s, ...cfg });
   }
   // 2. Add or override from database if cycle has gid
   if (dbCycles) {
     for (const c of dbCycles) {
       if (c.gid) {
+        const cfg = getSpreadsheetConfigForCycle(c.end_date);
         map.set(c.id, {
           name: c.name,
           gid: c.gid,
           cycleId: c.id,
           startDate: c.start_date,
           endDate: c.end_date,
+          ...cfg,
         });
       }
     }
@@ -160,8 +177,8 @@ function parseDate(raw: string): string | null {
 }
 
 // Fetch and parse a single sheet's CSV
-async function fetchSheetRows(gid: string) {
-  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${gid}`;
+async function fetchSheetRows(spreadsheetId: string, gid: string) {
+  const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&gid=${gid}`;
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`Failed to fetch sheet gid=${gid}: ${res.status}`);
   const text = await res.text();
@@ -242,21 +259,37 @@ export async function importFromGoogleSheet(): Promise<ImportResult> {
       );
 
       // Fetch and parse sheet rows
-      const rows = await fetchSheetRows(sheet.gid);
+      const spreadsheetId = sheet.spreadsheetId || SHEET_ID_2026;
+      const rows = await fetchSheetRows(spreadsheetId, sheet.gid);
+
+      // Detect "Keterangan" column index dynamically (handles hidden/empty Col A trimming by gviz)
+      let descIdx = 2;
+      for (const r of rows.slice(0, 15)) {
+        const idx = r.findIndex((c) => c.trim().toLowerCase() === "keterangan");
+        if (idx >= 1) {
+          descIdx = idx;
+          break;
+        }
+      }
+      const dateIdx = descIdx - 1;
+      const channelIdx = descIdx + 1;
+      const categoryIdx = descIdx + 2;
+      const costTypeIdx = descIdx + 3;
+      const amountIdx = descIdx + 4;
+      const reimburseIdx = descIdx + 5;
 
       let currentDate: string | null = null;
       const toInsert: object[] = [];
       const toUpdate: { id: string; category_id?: string; amount?: number; is_reimbursable?: boolean; is_transferred?: boolean }[] = [];
 
       for (const cols of rows) {
-        // Date is column B (index 1), Description C (2), Channel D (3), Category E (4), CostType F (5), Amount G (6), Reimburse H (7)
-        const rawDate = cols[1]?.trim() ?? "";
-        const description = cols[2]?.trim() ?? "";
-        const channelRaw = cols[3]?.trim() ?? "";
-        const categoryRaw = cols[4]?.trim() ?? "";
-        const costTypeRaw = cols[5]?.trim() ?? "";
-        const amountRaw = cols[6]?.trim() ?? "";
-        const reimburseRaw = cols[7]?.trim() ?? "";
+        const rawDate = cols[dateIdx]?.trim() ?? "";
+        const description = cols[descIdx]?.trim() ?? "";
+        const channelRaw = cols[channelIdx]?.trim() ?? "";
+        const categoryRaw = cols[categoryIdx]?.trim() ?? "";
+        const costTypeRaw = cols[costTypeIdx]?.trim() ?? "";
+        const amountRaw = cols[amountIdx]?.trim() ?? "";
+        const reimburseRaw = cols[reimburseIdx]?.trim() ?? "";
 
         // Update running date
         if (rawDate && rawDate !== "") {
@@ -386,12 +419,20 @@ export async function syncBudgetLimitsFromSheet() {
     categoryMap[cat.name.toLowerCase().trim()] = cat.id;
   }
 
-  const targetCategories = {
+  const legacyTargetCategories = {
     "jajan dean": "T6",
     "transport dean": "T11",
     "jajan bagas": "O6",
     "transport bagas": "P6",
     "laundry": "O11",
+  };
+
+  const verticalTargetCategories = {
+    "jajan bagas": "D4",
+    "transport bagas": "D5",
+    "laundry": "D6",
+    "jajan dean": "D7",
+    "transport dean": "D8",
   };
 
   const toUpdate: { cycle_id: string; category_id: string; limit_amount: number }[] = [];
@@ -400,6 +441,11 @@ export async function syncBudgetLimitsFromSheet() {
   const activeSheets = await getSheetsList();
 
   for (const sheet of activeSheets) {
+    const spreadsheetId = sheet.spreadsheetId || SHEET_ID_2026;
+    const targetCategories = sheet.isVerticalLayout
+      ? verticalTargetCategories
+      : legacyTargetCategories;
+
     for (const [catName, cell] of Object.entries(targetCategories)) {
       const categoryId = categoryMap[catName];
       if (!categoryId) {
@@ -407,10 +453,10 @@ export async function syncBudgetLimitsFromSheet() {
         continue;
       }
       try {
-        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${sheet.gid}&range=${cell}:${cell}`;
+        const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&gid=${sheet.gid}&range=${cell}:${cell}`;
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error(`Fetch failed ${res.status}`);
-        let text = await res.text();
+        const text = await res.text();
         // Use signed parse so negative sheet values (e.g. overflow from Jajan)
         // are correctly treated as 0 instead of flipped to a positive limit.
         const parsedAmount = parseSignedAmount(text);

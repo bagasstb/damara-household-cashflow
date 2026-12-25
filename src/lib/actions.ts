@@ -3,6 +3,15 @@
 import { createClient } from "./supabase/server";
 import { revalidatePath } from "next/cache";
 import type { TransactionFormData } from "@/types";
+import {
+  syncTransactionAppend,
+  syncTransactionUpdate,
+  syncTransactionDelete,
+  type SheetTxRecord,
+} from "./sheet-sync";
+
+const TX_SYNC_SELECT =
+  "id, cycle_id, date, description, channel, category_id, cost_type, amount, is_reimbursable, is_transferred, category:categories(name)";
 
 export async function addTransaction(
   cycleId: string,
@@ -10,20 +19,28 @@ export async function addTransaction(
 ) {
   const supabase = await createClient();
 
-  const { error } = await supabase.from("transactions").insert({
-    cycle_id: cycleId,
-    category_id: formData.category.toLowerCase(),
-    description: formData.description,
-    amount: formData.amount,
-    channel: formData.channel,
-    cost_type: formData.cost_type,
-    is_reimbursable: formData.is_reimbursable,
-    date: formData.date ? new Date(formData.date).toISOString() : new Date().toISOString(),
-  });
+  const { data: inserted, error } = await supabase
+    .from("transactions")
+    .insert({
+      cycle_id: cycleId,
+      category_id: formData.category.toLowerCase(),
+      description: formData.description,
+      amount: formData.amount,
+      channel: formData.channel,
+      cost_type: formData.cost_type,
+      is_reimbursable: formData.is_reimbursable,
+      date: formData.date ? new Date(formData.date).toISOString() : new Date().toISOString(),
+    })
+    .select(TX_SYNC_SELECT)
+    .single();
 
   if (error) {
     console.error("Database Error:", error.message);
     throw new Error("Failed to add transaction.");
+  }
+
+  if (inserted) {
+    await syncTransactionAppend(inserted as SheetTxRecord);
   }
 
   revalidatePath("/");
@@ -32,14 +49,20 @@ export async function addTransaction(
 export async function markAsTransferred(transactionId: string) {
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("transactions")
     .update({ is_transferred: true })
-    .eq("id", transactionId);
+    .eq("id", transactionId)
+    .select(TX_SYNC_SELECT)
+    .single();
 
   if (error) {
     console.error("Error marking as transferred:", error);
     throw new Error("Failed to mark transaction as transferred.");
+  }
+
+  if (updated) {
+    await syncTransactionUpdate(updated as SheetTxRecord);
   }
 
   revalidatePath("/");
@@ -48,15 +71,19 @@ export async function markAsTransferred(transactionId: string) {
 export async function deleteTransaction(transactionId: string) {
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { data: deleted, error } = await supabase
     .from("transactions")
     .delete()
-    .eq("id", transactionId);
+    .eq("id", transactionId)
+    .select("id, cycle_id")
+    .single();
 
   if (error) {
     console.error("Error deleting transaction:", error);
     throw new Error("Failed to delete transaction.");
   }
+
+  await syncTransactionDelete(transactionId, deleted?.cycle_id);
 
   revalidatePath("/");
 }
@@ -67,7 +94,7 @@ export async function updateTransaction(
 ) {
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("transactions")
     .update({
       description: data.description,
@@ -78,11 +105,17 @@ export async function updateTransaction(
       is_reimbursable: data.is_reimbursable,
       date: data.date ? new Date(data.date).toISOString() : undefined,
     })
-    .eq("id", transactionId);
+    .eq("id", transactionId)
+    .select(TX_SYNC_SELECT)
+    .single();
 
   if (error) {
     console.error("Error updating transaction:", error);
     throw new Error("Failed to update transaction.");
+  }
+
+  if (updated) {
+    await syncTransactionUpdate(updated as SheetTxRecord);
   }
 
   revalidatePath("/");
