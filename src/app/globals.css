@@ -3,18 +3,19 @@
 /* Enable class-based dark mode (Tailwind v4) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ===== Design System: Siklus Tracker ===== */
+/* ===== Design System: Warm Tactile (Light) + True OLED Black (Dark) ===== */
 
 @theme inline {
-  /* Primary Colors */
+  /* Primary & Semantic Colors */
   --color-primary: #2563EB;
-  --color-secondary: #64748B;
-  --color-accent: #F59E0B;
+  --color-secondary: #78716C;
+  --color-accent: #D97706;
 
-  /* Dark Mode Surfaces */
-  --color-dark-bg: #0F172A;
-  --color-dark-surface: #1E293B;
-  --color-light-bg: #F8FAFC;
+  /* Surfaces */
+  --color-light-bg: #F6F4F0;
+  --color-dark-bg: #000000;
+  --color-dark-surface: #121214;
+  --color-dark-elevated: #1C1C1F;
 
   /* Fonts */
   --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
@@ -25,22 +26,50 @@
   --radius-5xl: 2.5rem;
 }
 
-/* ===== Custom Animations ===== */
-.hover-card {
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
-}
-.hover-card:hover {
-  transform: scale(1.02);
+/* ===== Numeric Alignment ===== */
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
-/* ===== Category Filter Buttons ===== */
+/* ===== Subtle Card Surface Transition ===== */
+.hover-card {
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+/* ===== Category Filter Pills ===== */
 .filter-btn {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 .filter-btn.active {
-  background-color: var(--color-primary);
-  color: white !important;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  background-color: #1C1917;
+  border-color: #1C1917;
+  color: #FFFFFF;
+}
+.dark .filter-btn.active {
+  background-color: #FAFAFA;
+  border-color: #FAFAFA;
+  color: #000000;
+}
+
+/* ===== Apple iOS 26 Liquid Glass ===== */
+.liquid-glass {
+  background: rgba(255, 253, 249, 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 32px rgba(28, 25, 23, 0.12),
+    0 2px 6px rgba(28, 25, 23, 0.06);
+}
+.dark .liquid-glass {
+  background: rgba(24, 24, 27, 0.76);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 36px rgba(0, 0, 0, 0.65);
 }
 
 /* ===== Donut Chart Animation ===== */
@@ -55,7 +84,7 @@
 .donut-segment {
   stroke-dasharray: 282.6;
   stroke-dashoffset: 282.6;
-  animation: fillDonut 1s ease-out forwards;
+  animation: fillDonut 0.9s ease-out forwards;
 }
 
 /* ===== Global Loading Progress Bar Animation ===== */
@@ -82,11 +111,11 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d6d3d1;
   border-radius: 10px;
 }
 .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: #27272a;
 }
 
 /* ===== No Scrollbar (for filter tabs) ===== */
@@ -100,13 +129,13 @@
 
 /* ===== Global Transitions ===== */
 body {
-  transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 input,
 select,
 button {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 /* Hide native date picker icon to prevent overlap on small screens */

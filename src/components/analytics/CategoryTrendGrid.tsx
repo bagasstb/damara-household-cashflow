@@ -8,42 +8,39 @@ interface CategoryTrendGridProps {
 
 export default function CategoryTrendGrid({ spending }: CategoryTrendGridProps) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
       {spending.map((s) => {
         const config = getCategoryConfig(s.category);
         const Icon = config?.icon;
         const isUp = s.trend === "up";
-        const isStable = s.trend === "stable";
 
         return (
           <div
             key={s.category}
-            className="hover-card p-4 bg-white dark:bg-dark-surface rounded-2xl border border-slate-100 dark:border-white/5 flex flex-col gap-2"
+            className="hover-card p-3.5 bg-white dark:bg-dark-surface rounded-2xl border border-stone-200/80 dark:border-white/[0.08] flex flex-col gap-2"
           >
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center gap-2">
               {config && Icon && (
                 <div
-                  className={`w-8 h-8 rounded-lg ${config.bgLight} ${config.bgDark} flex items-center justify-center ${config.textLight}`}
+                  className={`w-7 h-7 rounded-lg ${config.bgLight} ${config.bgDark} flex items-center justify-center ${config.textLight}`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5" />
                 </div>
               )}
               <span
-                className={`text-[10px] font-black ${
+                className={`text-xs font-semibold font-mono tabular-nums ${
                   isUp
-                    ? "text-rose-500"
-                    : isStable
-                    ? "text-emerald-500"
-                    : "text-emerald-500"
+                    ? "text-rose-600 dark:text-rose-400"
+                    : "text-emerald-700 dark:text-emerald-400"
                 }`}
               >
                 {s.trend_value}
               </span>
             </div>
-            <div className="text-[10px] font-black text-secondary uppercase tracking-wider">
+            <div className="text-xs font-medium text-stone-500 dark:text-zinc-400 truncate">
               {s.category}
             </div>
-            <div className="text-sm font-black">
+            <div className="text-sm font-bold font-mono tabular-nums text-stone-900 dark:text-zinc-50">
               Rp {formatCompact(s.total_spent)}
             </div>
           </div>

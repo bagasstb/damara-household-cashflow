@@ -38,7 +38,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-light-bg dark:bg-dark-bg min-h-screen">
+      <body className="bg-light-bg dark:bg-dark-bg text-stone-900 dark:text-zinc-50 min-h-screen antialiased">
         <ThemeProvider>
           {children}
         </ThemeProvider>

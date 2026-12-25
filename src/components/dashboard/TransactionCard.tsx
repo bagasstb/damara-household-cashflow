@@ -3,9 +3,9 @@
 import { useState, useTransition, useCallback } from "react";
 import type { Transaction } from "@/types";
 import { formatDateFull, formatCurrency } from "@/lib/utils/formatCurrency";
-import { getCategoryConfig, CHANNEL_STYLES, CATEGORIES, CHANNELS } from "@/lib/utils/constants";
+import { getCategoryConfig, CATEGORIES, CHANNELS } from "@/lib/utils/constants";
 import { deleteTransaction, updateTransaction } from "@/lib/actions";
-import { Trash2, Pencil, CheckCircle2 } from "lucide-react";
+import { Trash2, Pencil, Check } from "lucide-react";
 import { Toast, type ToastType } from "@/components/ui/Toast";
 
 interface TransactionCardProps {
@@ -20,7 +20,6 @@ interface ToastState {
 
 export default function TransactionCard({ transaction: tx, showDate = true }: TransactionCardProps) {
   const catConfig = getCategoryConfig(tx.category?.name ?? "");
-  const channelStyle = CHANNEL_STYLES[tx.channel] ?? CHANNEL_STYLES.Cash;
   const Icon = catConfig?.icon;
 
   const [mode, setMode] = useState<"view" | "edit" | "confirm-delete">("view");
@@ -45,7 +44,7 @@ export default function TransactionCard({ transaction: tx, showDate = true }: Tr
   const handleDelete = () => {
     startTransition(async () => {
       await deleteTransaction(tx.id);
-      showToast("Transaction deleted", "delete");
+      showToast("Transaksi dihapus", "delete");
     });
   };
 
@@ -61,196 +60,186 @@ export default function TransactionCard({ transaction: tx, showDate = true }: Tr
         date: editForm.date,
       });
       setMode("view");
-      showToast("Transaction updated!", "success");
+      showToast("Transaksi diperbarui", "success");
     });
   };
 
   return (
-    <>
+    <div className="space-y-1.5">
       {toast && (
         <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />
       )}
 
-      {/* DELETE CONFIRM */}
+      {showDate && mode === "view" && (
+        <p className="text-xs font-semibold text-stone-500 dark:text-zinc-400 pt-2 first:pt-0 pl-1">
+          {formatDateFull(tx.date)}
+        </p>
+      )}
+
       {mode === "confirm-delete" ? (
-        <div className="bg-red-50 dark:bg-red-900/20 p-5 rounded-3xl border border-red-200 dark:border-red-500/30">
-          <p className="text-sm font-black dark:text-white mb-1">{tx.description}</p>
-          <p className="text-xs text-red-600 dark:text-red-400 font-bold mb-4">Are you sure you want to delete this transaction?</p>
-          <div className="flex gap-3">
+        <div className="bg-rose-50 dark:bg-rose-500/10 p-4 rounded-2xl border border-rose-200 dark:border-rose-500/25">
+          <p className="text-sm font-semibold text-stone-900 dark:text-zinc-50 mb-1">{tx.description}</p>
+          <p className="text-xs text-rose-700 dark:text-rose-300 mb-3">
+            Yakin mau hapus transaksi ini?
+          </p>
+          <div className="flex gap-2">
             <button
               onClick={() => setMode("view")}
-              className="flex-1 py-2.5 text-sm font-black text-slate-500 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-white/10 cursor-pointer"
+              className="flex-1 py-2 text-xs font-semibold text-stone-700 dark:text-zinc-300 bg-white dark:bg-dark-elevated rounded-xl border border-stone-200 dark:border-white/10 cursor-pointer"
             >
-              Cancel
+              Batal
             </button>
             <button
               onClick={handleDelete}
               disabled={isPending}
-              className="flex-1 py-2.5 text-sm font-black text-white bg-red-500 hover:bg-red-600 rounded-xl cursor-pointer disabled:opacity-60"
+              className="flex-1 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl cursor-pointer disabled:opacity-60"
             >
-              {isPending ? "Deleting…" : "Delete"}
+              {isPending ? "Menghapus…" : "Hapus"}
             </button>
           </div>
         </div>
       ) : mode === "edit" ? (
-        /* EDIT MODE */
-        <div className="bg-blue-50/60 dark:bg-blue-900/15 p-5 rounded-3xl border border-blue-200 dark:border-blue-500/20">
-          <p className="text-[10px] font-black uppercase text-primary dark:text-blue-400 tracking-wider mb-4">Edit Transaction</p>
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1 relative">
-                <label className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Date</label>
-                <div className="w-full h-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 rounded-xl px-3 flex items-center text-sm font-bold dark:text-white cursor-pointer">
-                  {formatDateFull(editForm.date)}
-                </div>
-                <input
-                  id={`date-edit-${tx.id}`}
-                  type="date"
-                  value={editForm.date}
-                  max={todayStr}
-                  onChange={(e) => setEditForm((f) => ({ ...f, date: e.target.value }))}
-                  onClick={(e) => (e.target as HTMLInputElement).showPicker()}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer pointer-events-auto z-10 pt-5"
-                />
+        <div className="bg-white dark:bg-dark-surface p-4 rounded-2xl border border-stone-300 dark:border-white/15 space-y-3">
+          <p className="text-xs font-semibold text-stone-500 dark:text-zinc-400">Edit Transaksi</p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="space-y-1 relative">
+              <label className="text-xs text-stone-500 dark:text-zinc-400">Tanggal</label>
+              <div className="w-full h-10 bg-stone-50 dark:bg-dark-elevated border border-stone-200 dark:border-white/10 rounded-xl px-3 flex items-center text-xs font-medium text-stone-900 dark:text-zinc-100 cursor-pointer truncate">
+                {formatDateFull(editForm.date)}
               </div>
-              <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Amount</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={editForm.amount ? formatCurrency(Number(editForm.amount)) : ""}
-                  onChange={(e) => {
-                    const rawValue = e.target.value.replace(/\D/g, "");
-                    setEditForm((f) => ({ ...f, amount: rawValue }));
-                  }}
-                  className="w-full h-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 rounded-xl px-3 text-sm font-bold dark:text-white focus:outline-none"
-                />
-              </div>
+              <input
+                id={`date-edit-${tx.id}`}
+                type="date"
+                value={editForm.date}
+                max={todayStr}
+                onChange={(e) => setEditForm((f) => ({ ...f, date: e.target.value }))}
+                onClick={(e) => (e.target as HTMLInputElement).showPicker()}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer pointer-events-auto z-10 pt-5"
+              />
             </div>
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Description</label>
+              <label className="text-xs text-stone-500 dark:text-zinc-400">Nominal</label>
               <input
                 type="text"
-                value={editForm.description}
-                onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))}
-                className="w-full h-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 rounded-xl px-3 text-sm font-bold dark:text-white focus:outline-none"
+                inputMode="numeric"
+                value={editForm.amount ? formatCurrency(Number(editForm.amount)) : ""}
+                onChange={(e) => {
+                  const rawValue = e.target.value.replace(/\D/g, "");
+                  setEditForm((f) => ({ ...f, amount: rawValue }));
+                }}
+                className="w-full h-10 bg-stone-50 dark:bg-dark-elevated border border-stone-200 dark:border-white/10 rounded-xl px-3 text-sm font-mono font-semibold text-stone-900 dark:text-zinc-100 focus:outline-none focus:border-stone-500 dark:focus:border-white/30"
               />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Category</label>
-                <select
-                  value={editForm.category}
-                  onChange={(e) => setEditForm((f) => ({ ...f, category: e.target.value }))}
-                  className="w-full h-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 rounded-xl px-3 text-sm font-bold dark:text-white focus:outline-none cursor-pointer"
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c.name} value={c.name}>{c.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Wallet</label>
-                <select
-                  value={editForm.channel}
-                  onChange={(e) => setEditForm((f) => ({ ...f, channel: e.target.value }))}
-                  className="w-full h-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 rounded-xl px-3 text-sm font-bold dark:text-white focus:outline-none cursor-pointer"
-                >
-                  {CHANNELS.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            {/* Reimburse Checkbox */}
-            <div className="flex items-center gap-3 pl-1 pt-1">
-              <input
-                type="checkbox"
-                id={`reimburse-card-${tx.id}`}
-                checked={editForm.is_reimbursable}
-                onChange={(e) => setEditForm((f) => ({ ...f, is_reimbursable: e.target.checked }))}
-                className="w-5 h-5 rounded border-slate-300 text-primary accent-primary cursor-pointer"
-              />
-              <label
-                htmlFor={`reimburse-card-${tx.id}`}
-                className="text-sm font-bold text-slate-700 dark:text-slate-300 cursor-pointer select-none"
-              >
-                Need to reimburse?
-              </label>
             </div>
           </div>
-          <div className="flex gap-3 mt-4">
+          <div className="space-y-1">
+            <label className="text-xs text-stone-500 dark:text-zinc-400">Keterangan</label>
+            <input
+              type="text"
+              value={editForm.description}
+              onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))}
+              className="w-full h-10 bg-stone-50 dark:bg-dark-elevated border border-stone-200 dark:border-white/10 rounded-xl px-3 text-sm font-medium text-stone-900 dark:text-zinc-100 focus:outline-none focus:border-stone-500 dark:focus:border-white/30"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="space-y-1">
+              <label className="text-xs text-stone-500 dark:text-zinc-400">Category</label>
+              <select
+                value={editForm.category}
+                onChange={(e) => setEditForm((f) => ({ ...f, category: e.target.value }))}
+                className="w-full h-10 bg-stone-50 dark:bg-dark-elevated border border-stone-200 dark:border-white/10 rounded-xl px-3 text-xs font-medium text-stone-900 dark:text-zinc-100 focus:outline-none cursor-pointer"
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c.name} value={c.name}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-stone-500 dark:text-zinc-400">Channel</label>
+              <select
+                value={editForm.channel}
+                onChange={(e) => setEditForm((f) => ({ ...f, channel: e.target.value }))}
+                className="w-full h-10 bg-stone-50 dark:bg-dark-elevated border border-stone-200 dark:border-white/10 rounded-xl px-3 text-xs font-medium text-stone-900 dark:text-zinc-100 focus:outline-none cursor-pointer"
+              >
+                {CHANNELS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 pl-0.5 pt-0.5">
+            <input
+              type="checkbox"
+              id={`reimburse-card-${tx.id}`}
+              checked={editForm.is_reimbursable}
+              onChange={(e) => setEditForm((f) => ({ ...f, is_reimbursable: e.target.checked }))}
+              className="w-4 h-4 rounded accent-stone-900 dark:accent-white cursor-pointer"
+            />
+            <label
+              htmlFor={`reimburse-card-${tx.id}`}
+              className="text-xs font-medium text-stone-600 dark:text-zinc-300 cursor-pointer select-none"
+            >
+              Perlu reimburse?
+            </label>
+          </div>
+          <div className="flex gap-2 pt-1">
             <button
               onClick={() => setMode("view")}
-              className="flex-1 py-2.5 text-sm font-black text-slate-500 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-white/10 cursor-pointer"
+              className="flex-1 py-2 text-xs font-semibold text-stone-600 dark:text-zinc-300 bg-stone-100 dark:bg-dark-elevated rounded-xl cursor-pointer"
             >
-              Cancel
+              Batal
             </button>
             <button
               onClick={handleSave}
               disabled={isPending}
-              className="flex-1 py-2.5 text-sm font-black text-white bg-primary hover:bg-blue-700 rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+              className="flex-1 py-2 text-xs font-semibold text-white bg-stone-900 hover:bg-stone-800 dark:bg-white dark:text-black rounded-xl cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
             >
-              {isPending ? "Saving…" : (
-                <><CheckCircle2 className="w-4 h-4" /> Save</>
-              )}
+              {isPending ? "Menyimpan…" : (<><Check className="w-3.5 h-3.5" /> Simpan</>)}
             </button>
           </div>
         </div>
       ) : (
-        /* VIEW MODE */
-        <div className="bg-white dark:bg-dark-surface p-5 rounded-3xl shadow-sm border border-slate-100 dark:border-white/5">
-          <div className="flex justify-between items-start mb-3">
-            <div className="text-[10px] font-black text-secondary dark:text-slate-400 uppercase tracking-wider">
-              {showDate && formatDateFull(tx.date)}
+        <div className="bg-white dark:bg-dark-surface px-3.5 py-3 rounded-2xl border border-stone-200/80 dark:border-white/[0.08] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-stone-100 dark:bg-dark-elevated flex items-center justify-center shrink-0">
+              {Icon ? (
+                <Icon className="w-4 h-4" style={{ color: catConfig?.color }} />
+              ) : (
+                <span className="w-2 h-2 rounded-full bg-stone-400" />
+              )}
             </div>
-            <div className="text-sm font-mono font-black tracking-tighter">
-              {formatCurrency(tx.amount)}
-            </div>
-          </div>
-          <div className="flex items-center gap-3 mb-4">
-            {catConfig && Icon && (
-              <div className={`w-10 h-10 ${catConfig.bgLight} ${catConfig.bgDark} rounded-xl flex items-center justify-center ${catConfig.textLight} ${catConfig.textDark}`}>
-                <Icon className="w-5 h-5" />
-              </div>
-            )}
-            <div>
-              <h4 className="text-sm font-black dark:text-white">{tx.description}</h4>
-              <p className={`text-[10px] font-bold uppercase ${
-                tx.cost_type === "fixed" || tx.cost_type === "fixed cost"
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-slate-400"
-              }`}>
-                {tx.cost_type}
+            <div className="min-w-0">
+              <h4 className="text-sm font-semibold text-stone-900 dark:text-zinc-100 truncate">
+                {tx.description}
+              </h4>
+              <p className="text-xs text-stone-500 dark:text-zinc-400 truncate mt-0.5">
+                {tx.channel} • {tx.category?.name ?? "-"}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase ${channelStyle.bg} ${channelStyle.text}`}>
-              {tx.channel}
+
+          <div className="flex flex-col items-end gap-1 shrink-0">
+            <span className="text-sm font-mono tabular-nums font-semibold text-stone-900 dark:text-zinc-100">
+              {formatCurrency(tx.amount)}
             </span>
-            {catConfig && (
-              <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase ${catConfig.badgeBg} ${catConfig.badgeText}`}>
-                {tx.category?.name}
-              </span>
-            )}
-            <div className="ml-auto flex items-center gap-1">
+            <div className="flex items-center gap-1">
               <button
                 onClick={() => setMode("edit")}
-                className="text-slate-300 dark:text-slate-600 hover:text-primary dark:hover:text-blue-400 p-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors cursor-pointer"
+                className="text-stone-400 dark:text-zinc-500 hover:text-stone-900 dark:hover:text-zinc-100 p-1 rounded-md cursor-pointer"
+                aria-label="Edit"
               >
-                <Pencil className="w-4 h-4" />
+                <Pencil className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => setMode("confirm-delete")}
-                className="text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors cursor-pointer"
+                className="text-stone-400 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 p-1 rounded-md cursor-pointer"
+                aria-label="Delete"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

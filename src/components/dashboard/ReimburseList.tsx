@@ -18,7 +18,7 @@ export default function ReimburseList({ transactions }: ReimburseListProps) {
 
   const pending = transactions.filter((t) => t.is_reimbursable && !t.is_transferred);
   const transferred = transactions.filter((t) => t.is_reimbursable && t.is_transferred);
-  
+
   const totalPending = pending.reduce((acc, t) => acc + t.amount, 0);
 
   const handleMarkTransferred = (id: string, description: string) => {
@@ -26,9 +26,9 @@ export default function ReimburseList({ transactions }: ReimburseListProps) {
     startTransition(async () => {
       try {
         await markAsTransferred(id);
-        setToast({ message: `"${description}" marked as transferred!`, type: "success" });
-      } catch (error) {
-        setToast({ message: "Failed to update status", type: "error" });
+        setToast({ message: `"${description}" ditandai sudah ditransfer`, type: "success" });
+      } catch {
+        setToast({ message: "Gagal memperbarui status", type: "error" });
       } finally {
         setPendingId(null);
       }
@@ -36,11 +36,14 @@ export default function ReimburseList({ transactions }: ReimburseListProps) {
   };
 
   if (pending.length === 0 && transferred.length === 0) {
-    return null; // hide entirely if nothing to reimburse
+    return null;
   }
 
   return (
-    <div id="reimburse-section" className="bg-white dark:bg-dark-surface p-6 md:p-8 rounded-[2.5rem] shadow-sm border border-slate-100 dark:border-white/5 space-y-8 relative">
+    <section
+      id="reimburse-section"
+      className="bg-white dark:bg-dark-surface p-5 md:p-6 rounded-2xl border border-stone-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:shadow-none space-y-6 relative"
+    >
       {toast && (
         <Toast
           message={toast.message}
@@ -52,55 +55,62 @@ export default function ReimburseList({ transactions }: ReimburseListProps) {
       {/* Pending Reimbursable */}
       {pending.length > 0 && (
         <div>
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-amber-100 dark:bg-amber-500/10 rounded-xl flex items-center justify-center text-amber-600 dark:text-amber-500">
-                <Receipt className="w-5 h-5" />
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 bg-amber-500/10 dark:bg-amber-500/15 rounded-xl flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                <Receipt className="w-4 h-4" />
               </div>
-              <h2 className="text-xl font-black tracking-tight leading-none">
-                Reimbursable
-              </h2>
+              <div>
+                <h2 className="text-base font-bold tracking-tight text-stone-900 dark:text-zinc-50 leading-none">
+                  Reimburse
+                </h2>
+                <p className="text-xs text-stone-500 dark:text-zinc-400 mt-1 leading-none">
+                  Menunggu transfer
+                </p>
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-[10px] font-black uppercase tracking-wider text-secondary dark:text-slate-400 mb-1">
-                Expected Total
+            <div className="text-right shrink-0">
+              <p className="text-xs text-stone-500 dark:text-zinc-400 leading-none mb-1">
+                Total
               </p>
-              <p className="text-lg font-black tracking-tighter text-amber-600 dark:text-amber-400">
+              <p className="text-sm font-bold font-mono tabular-nums text-amber-700 dark:text-amber-400 leading-none">
                 Rp {formatCurrency(totalPending)}
               </p>
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {pending.map((tx) => (
               <div
                 key={tx.id}
-                className={`flex justify-between items-center bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-white/5 p-4 rounded-2xl group transition-all ${
+                className={`flex justify-between items-center gap-3 bg-stone-50 dark:bg-dark-elevated border border-stone-200/70 dark:border-white/[0.06] px-3.5 py-3 rounded-xl transition-opacity ${
                   pendingId === tx.id ? "opacity-50" : ""
                 }`}
               >
-                <div>
-                  <p className="text-sm font-black dark:text-white leading-tight">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-stone-900 dark:text-zinc-100 leading-snug truncate">
                     {tx.description}
                   </p>
-                  <p className="text-[10px] font-bold text-secondary dark:text-slate-400 uppercase tracking-widest mt-1">
+                  <p className="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">
                     {formatDate(tx.date)}
                   </p>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-right font-mono font-black text-sm text-slate-700 dark:text-slate-300">
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="font-mono tabular-nums font-semibold text-sm text-stone-800 dark:text-zinc-200">
                     {formatCurrency(tx.amount)}
-                  </div>
-                  <button 
+                  </span>
+                  <button
+                    type="button"
                     disabled={isPending && pendingId === tx.id}
                     onClick={() => handleMarkTransferred(tx.id, tx.description)}
-                    title="Mark as Transferred" 
-                    className="w-10 h-10 rounded-full bg-slate-200 dark:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-emerald-500 hover:text-white dark:hover:bg-emerald-500 dark:hover:text-white transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    title="Tandai sudah ditransfer"
+                    aria-label={`Tandai ${tx.description} sudah ditransfer`}
+                    className="w-8 h-8 rounded-full bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/10 flex items-center justify-center text-stone-500 dark:text-zinc-400 hover:bg-emerald-600 hover:border-emerald-600 hover:text-white dark:hover:bg-emerald-500 dark:hover:border-emerald-500 dark:hover:text-white transition-colors active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isPending && pendingId === tx.id ? (
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Check className="w-5 h-5" />
+                      <Check className="w-3.5 h-3.5" />
                     )}
                   </button>
                 </div>
@@ -112,38 +122,44 @@ export default function ReimburseList({ transactions }: ReimburseListProps) {
 
       {/* Transferred */}
       {transferred.length > 0 && (
-        <div className={pending.length > 0 ? "pt-2 border-t border-slate-100 dark:border-white/5 mt-4" : ""}>
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-500">
-              <ArrowRightLeft className="w-4 h-4" />
+        <div
+          className={
+            pending.length > 0
+              ? "pt-5 border-t border-stone-100 dark:border-white/[0.06]"
+              : ""
+          }
+        >
+          <div className="flex items-center gap-2.5 mb-3">
+            <div className="w-7 h-7 bg-emerald-500/10 dark:bg-emerald-500/15 rounded-lg flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <ArrowRightLeft className="w-3.5 h-3.5" />
             </div>
-            <h2 className="text-lg font-black tracking-tight leading-none text-emerald-600 dark:text-emerald-500">
-              Transferred
-            </h2>
+            <h3 className="text-sm font-semibold tracking-tight text-stone-700 dark:text-zinc-300">
+              Sudah Ditransfer
+            </h3>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {transferred.map((tx) => (
               <div
                 key={tx.id}
-                className="flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50 border border-slate-100/50 dark:border-white/5 p-4 rounded-2xl opacity-75 grayscale-[0.3]"
+                className="flex justify-between items-center gap-3 bg-stone-50/70 dark:bg-dark-elevated/60 border border-stone-100 dark:border-white/[0.05] px-3.5 py-2.5 rounded-xl opacity-75"
               >
-                <div>
-                  <p className="text-sm font-bold dark:text-white leading-tight line-through decoration-emerald-500/40">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-stone-600 dark:text-zinc-400 leading-snug line-through decoration-emerald-500/50 truncate">
                     {tx.description}
                   </p>
-                  <p className="text-[10px] font-bold text-secondary dark:text-slate-400 uppercase tracking-widest mt-1">
+                  <p className="text-xs text-stone-400 dark:text-zinc-500 mt-0.5">
                     {formatDate(tx.date)}
                   </p>
                 </div>
-                <div className="text-right font-mono font-bold text-sm text-slate-500 dark:text-slate-500">
+                <span className="font-mono tabular-nums font-medium text-sm text-stone-500 dark:text-zinc-500 shrink-0">
                   {formatCurrency(tx.amount)}
-                </div>
+                </span>
               </div>
             ))}
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

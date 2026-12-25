@@ -3,83 +3,88 @@ import { formatCurrency, formatCompact } from "@/lib/utils/formatCurrency";
 
 interface BudgetCardProps {
   budget: BudgetLimit;
+  accentColor?: "blue" | "pink" | "emerald";
 }
 
-export default function BudgetCard({ budget }: BudgetCardProps) {
+const DOT_COLORS = {
+  blue: "bg-blue-500",
+  pink: "bg-pink-500",
+  emerald: "bg-emerald-500",
+};
+
+const BAR_COLORS = {
+  blue: "bg-blue-500",
+  pink: "bg-pink-500",
+  emerald: "bg-emerald-500",
+};
+
+export default function BudgetCard({ budget, accentColor = "blue" }: BudgetCardProps) {
   const spent = budget.spent ?? 0;
   const remaining = budget.limit_amount - spent;
   const isOverLimit = remaining < 0;
-  const percentage = Math.min(100, Math.round((spent / budget.limit_amount) * 100));
+  const percentage =
+    budget.limit_amount > 0
+      ? Math.min(100, Math.round((spent / budget.limit_amount) * 100))
+      : spent > 0
+      ? 100
+      : 0;
 
   return (
     <div
-      className={`hover-card bg-white dark:bg-dark-surface p-4 sm:p-5 rounded-3xl shadow-sm border ${
+      className={`hover-card bg-white dark:bg-dark-surface p-4 rounded-2xl border shadow-[0_1px_2px_rgba(28,25,23,0.03)] dark:shadow-none ${
         isOverLimit
-          ? "border-rose-100 dark:border-rose-500/20"
-          : "border-slate-100 dark:border-white/5"
+          ? "border-rose-200/80 dark:border-rose-500/25"
+          : "border-stone-200/80 dark:border-white/[0.08]"
       }`}
     >
-      <div className="flex justify-between items-start mb-3">
-        <div>
-          <h3 className="text-xs sm:text-sm font-black dark:text-white leading-none">
-            {budget.label}
-          </h3>
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                isOverLimit ? "bg-rose-500" : DOT_COLORS[accentColor]
+              }`}
+            />
+            <h3 className="text-xs font-semibold text-stone-700 dark:text-zinc-200 truncate">
+              {budget.label}
+            </h3>
+          </div>
           <p
-            className={`flex items-baseline gap-1 mt-1.5 ${
+            className={`mt-1.5 text-sm sm:text-base font-mono tabular-nums font-bold tracking-tight ${
               isOverLimit
-                ? "text-rose-500"
-                : "text-emerald-600 dark:text-emerald-400"
+                ? "text-rose-600 dark:text-rose-400"
+                : "text-stone-900 dark:text-zinc-50"
             }`}
           >
-            {isOverLimit ? (
-              <>
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase">Over by</span>
-                <span className="text-sm sm:text-base font-black tracking-tighter">
-                  {formatCompact(Math.abs(remaining))}
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="text-sm sm:text-base font-black tracking-tighter leading-none">
-                  Rp {formatCurrency(remaining)}
-                </span>
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase">Avail</span>
-              </>
-            )}
+            {isOverLimit
+              ? `-${formatCompact(Math.abs(remaining))}`
+              : `Rp ${formatCurrency(remaining)}`}
+          </p>
+          <p className="text-xs text-stone-500 dark:text-zinc-400">
+            {isOverLimit ? "Melebihi limit" : "Tersisa"}
           </p>
         </div>
-        <div className="text-right">
+
+        <div className="text-right shrink-0">
           <div
-            className={`text-sm font-mono font-black tracking-tighter leading-none ${
-              isOverLimit ? "text-rose-500" : ""
-            }`}
-          >
-            {formatCurrency(spent)}
-          </div>
-          <div
-            className={`text-[8px] sm:text-[9px] font-black uppercase tracking-widest mt-1 ${
+            className={`text-xs font-mono tabular-nums font-semibold ${
               isOverLimit
-                ? "text-rose-400"
-                : "text-secondary dark:text-slate-400"
+                ? "text-rose-600 dark:text-rose-400"
+                : "text-stone-700 dark:text-zinc-300"
             }`}
           >
-            Limit {formatCompact(budget.limit_amount)}
+            {formatCompact(spent)}
+          </div>
+          <div className="text-xs font-mono tabular-nums text-stone-400 dark:text-zinc-500 mt-0.5">
+            / {formatCompact(budget.limit_amount)}
           </div>
         </div>
       </div>
 
-      <div
-        className={`relative h-2 w-full rounded-full overflow-hidden ${
-          isOverLimit
-            ? "bg-rose-50 dark:bg-rose-900/20"
-            : "bg-slate-100 dark:bg-slate-900"
-        }`}
-      >
+      <div className="h-1.5 w-full rounded-full bg-stone-100 dark:bg-dark-elevated overflow-hidden">
         <div
-          className={`absolute left-0 top-0 h-full rounded-full ${
-            isOverLimit
-              ? "bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.5)]"
-              : "bg-primary shadow-[0_0_8px_rgba(37,99,235,0.4)]"
+          className={`h-full rounded-full transition-all duration-300 ${
+            isOverLimit ? "bg-rose-500" : BAR_COLORS[accentColor]
           }`}
           style={{ width: `${percentage}%` }}
         />

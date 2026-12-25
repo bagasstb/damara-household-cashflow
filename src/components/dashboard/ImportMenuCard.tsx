@@ -41,7 +41,7 @@ export default function ImportMenuCard() {
         setImportMsg(
           hasError
             ? "Import gagal"
-            : `+${res.imported} baru, ↻${res.updated} updated`
+            : `+${res.imported} baru, ${res.updated} updated`
         );
         if (!hasError) router.refresh();
       } catch {
@@ -75,23 +75,15 @@ export default function ImportMenuCard() {
 
   return (
     <>
-      {/* Import Card Button */}
       <button
         onClick={() => setOpen(true)}
         type="button"
-        className="block group w-full h-full text-left cursor-pointer"
+        className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/[0.08] hover:border-stone-300 dark:hover:border-white/20 text-xs font-semibold text-stone-700 dark:text-zinc-300 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
       >
-        <div className="h-full bg-white dark:bg-dark-surface border border-slate-200/80 dark:border-white/10 rounded-2xl md:rounded-[1.75rem] p-3 sm:p-4 md:p-5 flex flex-col items-center justify-center text-center shadow-sm hover:shadow-md hover:border-amber-500/40 dark:hover:border-amber-500/40 transition-all hover:scale-[1.02] active:scale-[0.98]">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-1.5 sm:mb-2 group-hover:scale-110 transition-transform">
-            <CloudDownload className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
-          </div>
-          <h3 className="font-black text-[11px] sm:text-xs md:text-sm text-slate-800 dark:text-white tracking-tight">
-            Import
-          </h3>
-        </div>
+        <CloudDownload className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+        <span>Import Sheet</span>
       </button>
 
-      {/* Modal Portal */}
       {mounted &&
         open &&
         createPortal(
@@ -99,102 +91,96 @@ export default function ImportMenuCard() {
             style={{ position: "fixed", inset: 0, zIndex: 9999 }}
             className="flex items-center justify-center p-4"
           >
-            {/* Backdrop */}
             <div
               className="absolute inset-0 bg-black/50 backdrop-blur-sm"
               onClick={() => !isAnyLoading && setOpen(false)}
             />
 
-            {/* Modal Box */}
-            <div className="relative w-full max-w-sm bg-white dark:bg-dark-surface rounded-[2.5rem] shadow-2xl border border-slate-200 dark:border-white/10 overflow-hidden">
-              {/* Header */}
-              <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-slate-100 dark:border-white/5">
+            <div className="relative w-full max-w-sm bg-white dark:bg-dark-surface rounded-2xl shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
+              <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-stone-100 dark:border-white/[0.08]">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-amber-500/10 dark:bg-amber-500/20 rounded-xl flex items-center justify-center">
-                    <CloudDownload className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                  <div className="w-9 h-9 bg-stone-100 dark:bg-dark-elevated rounded-xl flex items-center justify-center">
+                    <CloudDownload className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                   </div>
                   <div>
-                    <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-white">
+                    <h2 className="text-sm font-bold tracking-tight text-stone-900 dark:text-zinc-50">
                       Google Sheet Sync
                     </h2>
-                    <p className="text-[10px] text-secondary dark:text-slate-400 font-bold mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">
                       Sinkronisasi data dengan Google Sheet
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => !isAnyLoading && setOpen(false)}
-                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer text-slate-600 dark:text-white"
+                  className="w-8 h-8 flex items-center justify-center rounded-full bg-stone-100 dark:bg-dark-elevated hover:bg-stone-200 dark:hover:bg-white/10 transition-colors cursor-pointer text-stone-600 dark:text-zinc-300"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Actions List */}
               <div className="p-5 space-y-3">
-                {/* 1. Import Transaksi */}
                 <button
                   onClick={handleImport}
                   disabled={isPendingImport}
-                  className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-primary/50 dark:hover:border-primary/50 flex items-start gap-3.5 transition-all text-left disabled:opacity-60 cursor-pointer"
+                  className="w-full p-4 rounded-xl bg-stone-50 dark:bg-dark-elevated border border-stone-200/80 dark:border-white/[0.08] hover:border-stone-400 dark:hover:border-white/25 flex items-start gap-3 transition-colors text-left disabled:opacity-60 cursor-pointer"
                 >
-                  <div className="mt-0.5 w-8 h-8 rounded-xl bg-primary/10 dark:bg-primary/20 text-primary dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <div className="mt-0.5 w-8 h-8 rounded-lg bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/10 text-stone-700 dark:text-zinc-200 flex items-center justify-center shrink-0">
                     {importStatus === "loading" ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : importStatus === "success" ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                     ) : importStatus === "error" ? (
-                      <XCircle className="w-4 h-4 text-red-500" />
+                      <XCircle className="w-4 h-4 text-rose-500" />
                     ) : (
                       <CloudDownload className="w-4 h-4" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-black text-slate-800 dark:text-white">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-stone-900 dark:text-zinc-50">
                         Import Transaksi
                       </p>
                       {importStatus === "loading" && (
-                        <span className="text-[10px] font-bold text-primary animate-pulse">
+                        <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
                           Proses...
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold mt-0.5 leading-snug">
+                    <p className="text-xs text-stone-500 dark:text-zinc-400 mt-0.5 leading-snug">
                       {importMsg || "Tarik data transaksi terbaru dari Google Sheet"}
                     </p>
                   </div>
                 </button>
 
-                {/* 2. Sync Budget Limit */}
                 <button
                   onClick={handleSync}
                   disabled={isPendingSync}
-                  className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-violet-500/50 dark:hover:border-violet-500/50 flex items-start gap-3.5 transition-all text-left disabled:opacity-60 cursor-pointer"
+                  className="w-full p-4 rounded-xl bg-stone-50 dark:bg-dark-elevated border border-stone-200/80 dark:border-white/[0.08] hover:border-stone-400 dark:hover:border-white/25 flex items-start gap-3 transition-colors text-left disabled:opacity-60 cursor-pointer"
                 >
-                  <div className="mt-0.5 w-8 h-8 rounded-xl bg-violet-500/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                  <div className="mt-0.5 w-8 h-8 rounded-lg bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/10 text-stone-700 dark:text-zinc-200 flex items-center justify-center shrink-0">
                     {syncStatus === "loading" ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : syncStatus === "success" ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                     ) : syncStatus === "error" ? (
-                      <XCircle className="w-4 h-4 text-red-500" />
+                      <XCircle className="w-4 h-4 text-rose-500" />
                     ) : (
                       <RefreshCw className="w-4 h-4" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-black text-slate-800 dark:text-white">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-stone-900 dark:text-zinc-50">
                         Sync Budget Limit
                       </p>
                       {syncStatus === "loading" && (
-                        <span className="text-[10px] font-bold text-violet-600 animate-pulse">
+                        <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
                           Proses...
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold mt-0.5 leading-snug">
+                    <p className="text-xs text-stone-500 dark:text-zinc-400 mt-0.5 leading-snug">
                       {syncMsg || "Perbarui limit anggaran dari Google Sheet"}
                     </p>
                   </div>

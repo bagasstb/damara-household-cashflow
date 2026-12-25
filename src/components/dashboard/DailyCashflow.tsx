@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, List } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CATEGORIES } from "@/lib/utils/constants";
 import type { Transaction } from "@/types";
 import CategoryFilter from "./CategoryFilter";
@@ -29,47 +29,54 @@ export default function DailyCashflow({ transactions, cycleId }: DailyCashflowPr
   const seeAllHref = cycleId ? `/cashflow?cycle=${cycleId}` : "/cashflow";
 
   return (
-    <div id="daily-cashflow-section" className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-2 h-8 bg-primary rounded-full" />
-          <h2 className="text-2xl font-black tracking-tight">
-            Daily Cashflow
-          </h2>
-        </div>
-        <CategoryFilter
-          categories={CATEGORIES}
-          activeFilter={activeFilter}
-          onFilterChange={setActiveFilter}
-        />
+    <section id="daily-cashflow-section" className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-base md:text-lg font-bold tracking-tight text-stone-900 dark:text-zinc-50">
+          Daily Cashflow
+        </h2>
+        <Link
+          href={seeAllHref}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-stone-500 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          <span>Lihat semua</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
-      {/* Desktop Table — preview only */}
+      <CategoryFilter
+        categories={CATEGORIES}
+        activeFilter={activeFilter}
+        onFilterChange={setActiveFilter}
+      />
+
+      {/* Desktop Ledger Table */}
       <TransactionTable transactions={previewTransactions} />
 
-      {/* Mobile Cards — preview only */}
-      <div className="md:hidden space-y-4">
-        {previewTransactions.map((tx, index) => {
-          const formattedDate = tx.date.split("T")[0];
-          const prevDate = index > 0 ? previewTransactions[index - 1].date.split("T")[0] : null;
-          const showDate = formattedDate !== prevDate;
-          return <TransactionCard key={tx.id} transaction={tx} showDate={showDate} />;
-        })}
+      {/* Mobile Grouped Cards */}
+      <div className="md:hidden space-y-2.5">
+        {previewTransactions.length === 0 ? (
+          <div className="bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/[0.08] rounded-2xl p-6 text-center text-sm text-stone-500 dark:text-zinc-400">
+            Belum ada transaksi untuk filter ini.
+          </div>
+        ) : (
+          previewTransactions.map((tx, index) => {
+            const formattedDate = tx.date.split("T")[0];
+            const prevDate = index > 0 ? previewTransactions[index - 1].date.split("T")[0] : null;
+            const showDate = formattedDate !== prevDate;
+            return <TransactionCard key={tx.id} transaction={tx} showDate={showDate} />;
+          })
+        )}
       </div>
 
-      {/* See All button */}
       {hasMore && (
         <Link
           href={seeAllHref}
-          className="flex items-center justify-center gap-2.5 w-full py-4 rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/10 text-secondary dark:text-slate-400 hover:border-primary hover:text-primary dark:hover:border-blue-400 dark:hover:text-blue-400 transition-all group"
+          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-dashed border-stone-300 dark:border-white/15 text-stone-600 dark:text-zinc-400 hover:border-stone-500 hover:text-stone-900 dark:hover:border-white/30 dark:hover:text-zinc-100 transition-colors text-xs font-semibold group"
         >
-          <List className="w-4 h-4" />
-          <span className="text-sm font-black uppercase tracking-wider">
-            Lihat Semua ({filteredTransactions.length} transaksi)
-          </span>
-          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          <span>Lihat semua ({filteredTransactions.length} transaksi)</span>
+          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </Link>
       )}
-    </div>
+    </section>
   );
 }

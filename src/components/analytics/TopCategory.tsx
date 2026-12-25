@@ -1,4 +1,3 @@
-import { Flame } from "lucide-react";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 import { getCategoryConfig } from "@/lib/utils/constants";
 import type { CategorySpending } from "@/types";
@@ -10,8 +9,10 @@ interface TopCategoryProps {
 export default function TopCategory({ category }: TopCategoryProps) {
   if (!category) {
     return (
-      <div className="bg-slate-100 dark:bg-white/5 p-6 rounded-[2rem] text-slate-500 dark:text-slate-400 h-36 flex items-center justify-center border-dashed border-2 border-slate-300 dark:border-white/10">
-        <p className="font-bold text-sm">No spendings yet</p>
+      <div className="bg-white dark:bg-dark-surface p-5 rounded-2xl border border-dashed border-stone-300 dark:border-white/15 h-28 flex items-center justify-center">
+        <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+          Belum ada pengeluaran
+        </p>
       </div>
     );
   }
@@ -20,24 +21,29 @@ export default function TopCategory({ category }: TopCategoryProps) {
   const Icon = config?.icon;
 
   return (
-    <div className="bg-primary p-6 rounded-[2rem] shadow-xl shadow-primary/20 text-white relative overflow-hidden">
-      <div className="relative z-10">
-        <div className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-2">
-          Top Category
+    <div className="bg-white dark:bg-dark-surface p-5 rounded-2xl border border-stone-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:shadow-none">
+      <p className="text-xs font-medium text-stone-500 dark:text-zinc-400 mb-3">
+        Kategori Terbesar
+      </p>
+      <div className="flex items-center gap-3">
+        <div
+          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+            config
+              ? `${config.bgLight} ${config.bgDark} ${config.textLight}`
+              : "bg-stone-100 dark:bg-dark-elevated text-stone-700 dark:text-zinc-200"
+          }`}
+        >
+          {Icon ? <Icon className="w-5 h-5" /> : null}
         </div>
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-white backdrop-blur-sm shrink-0">
-            {Icon ? <Icon className="w-6 h-6" /> : null}
-          </div>
-          <div>
-            <h4 className="text-xl font-black">{category.category}</h4>
-            <p className="text-xs font-bold opacity-80">
-              Rp {formatCurrency(category.total_spent)} this cycle
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h4 className="text-base font-bold tracking-tight text-stone-900 dark:text-zinc-50 truncate">
+            {category.category}
+          </h4>
+          <p className="text-xs font-medium font-mono tabular-nums text-stone-500 dark:text-zinc-400 mt-0.5">
+            Rp {formatCurrency(category.total_spent)} siklus ini
+          </p>
         </div>
       </div>
-      <Flame className="absolute -bottom-4 -right-4 w-24 h-24 opacity-10 rotate-12" />
     </div>
   );
 }

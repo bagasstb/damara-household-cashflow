@@ -14,25 +14,27 @@ export default function CategoryFilter({
   onFilterChange,
 }: CategoryFilterProps) {
   return (
-    <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar w-full md:w-auto">
+    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar w-full">
       <button
+        type="button"
         onClick={() => onFilterChange("all")}
-        className={`filter-btn px-4 py-2 text-[10px] font-black uppercase tracking-wider rounded-xl whitespace-nowrap cursor-pointer ${
+        className={`filter-btn px-3.5 py-1.5 text-xs font-medium rounded-full whitespace-nowrap cursor-pointer border ${
           activeFilter === "all"
             ? "active"
-            : "bg-slate-100 dark:bg-white/5 dark:text-slate-400"
+            : "bg-white dark:bg-dark-surface border-stone-200/80 dark:border-white/[0.08] text-stone-600 dark:text-zinc-400 hover:border-stone-300 dark:hover:border-white/20 hover:text-stone-900 dark:hover:text-zinc-100"
         }`}
       >
-        All
+        Semua
       </button>
       {categories.map((cat) => (
         <button
           key={cat.name}
+          type="button"
           onClick={() => onFilterChange(cat.name.toLowerCase())}
-          className={`filter-btn px-4 py-2 text-[10px] font-black uppercase tracking-wider rounded-xl whitespace-nowrap cursor-pointer ${
+          className={`filter-btn px-3.5 py-1.5 text-xs font-medium rounded-full whitespace-nowrap cursor-pointer border ${
             activeFilter === cat.name.toLowerCase()
               ? "active"
-              : `bg-slate-100 dark:bg-white/5 dark:text-slate-400 ${cat.hoverBg} hover:text-white`
+              : "bg-white dark:bg-dark-surface border-stone-200/80 dark:border-white/[0.08] text-stone-600 dark:text-zinc-400 hover:border-stone-300 dark:hover:border-white/20 hover:text-stone-900 dark:hover:text-zinc-100"
           }`}
         >
           {cat.name}

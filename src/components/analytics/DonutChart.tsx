@@ -2,16 +2,16 @@ import type { CategorySpending } from "@/types";
 
 interface DonutChartProps {
   spending: CategorySpending[];
+  cycleName?: string;
 }
 
-export default function DonutChart({ spending }: DonutChartProps) {
-  // Calculate donut segments
+export default function DonutChart({ spending, cycleName }: DonutChartProps) {
   const circumference = 282.6; // 2 * PI * 45
-  let cumulativeAngle = -90; // Start from top
+  let cumulativeAngle = -90;
 
   const segments = spending
     .filter((s) => s.percentage > 0)
-    .slice(0, 4) // Top 4 categories for chart
+    .slice(0, 4)
     .map((s) => {
       const angle = (s.percentage / 100) * 360;
       const offset = circumference - (s.percentage / 100) * circumference;
@@ -25,35 +25,38 @@ export default function DonutChart({ spending }: DonutChartProps) {
       };
     });
 
+  const othersPct = Math.max(
+    0,
+    100 - spending.slice(0, 4).reduce((sum, s) => sum + s.percentage, 0)
+  );
+
   return (
-    <div className="bg-white dark:bg-dark-surface p-8 rounded-[2.5rem] shadow-sm border border-slate-100 dark:border-white/10">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-sm font-black dark:text-white uppercase tracking-wider">
+    <div className="bg-white dark:bg-dark-surface p-5 md:p-6 rounded-2xl border border-stone-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(28,25,23,0.04)] dark:shadow-none">
+      <div className="flex justify-between items-center gap-2 mb-5">
+        <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-50">
           Spending Breakdown
         </h3>
-        <div className="text-[10px] font-black text-secondary">
-          JAN 23 - FEB 24
-        </div>
+        {cycleName && (
+          <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+            {cycleName}
+          </span>
+        )}
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center gap-8">
-        {/* Chart */}
-        <div className="relative flex items-center justify-center">
-          <svg width="120" height="120" viewBox="0 0 100 100">
-            {/* Background circle */}
+      <div className="flex flex-col sm:flex-row items-center gap-6">
+        <div className="relative flex items-center justify-center shrink-0">
+          <svg width="124" height="124" viewBox="0 0 100 100">
             <circle
               cx="50"
               cy="50"
               r="45"
               fill="transparent"
-              stroke="#f1f5f9"
               strokeWidth="10"
-              className="dark:stroke-slate-800"
+              className="stroke-stone-100 dark:stroke-zinc-800"
             />
-            {/* Segments */}
             {segments.map((seg, i) => (
               <circle
-                key={i}
+                key={seg.category}
                 cx="50"
                 cy="50"
                 r="45"
@@ -62,47 +65,58 @@ export default function DonutChart({ spending }: DonutChartProps) {
                 strokeWidth="10"
                 className="donut-segment"
                 strokeDasharray={circumference}
-                style={{
-                  "--offset": seg.offset,
-                  strokeDashoffset: seg.offset,
-                  animationDelay: `${i * 0.15}s`,
-                } as React.CSSProperties}
+                style={
+                  {
+                    "--offset": seg.offset,
+                    strokeDashoffset: seg.offset,
+                    animationDelay: `${i * 0.12}s`,
+                  } as React.CSSProperties
+                }
                 transform={`rotate(${seg.rotation} 50 50)`}
               />
             ))}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-xs font-black uppercase text-secondary leading-none">
+            <span className="text-xs font-medium text-stone-400 dark:text-zinc-500 leading-none">
               Total
             </span>
-            <span className="text-lg font-black tracking-tight">100%</span>
+            <span className="text-base font-bold font-mono tabular-nums text-stone-900 dark:text-zinc-50 mt-0.5">
+              100%
+            </span>
           </div>
         </div>
 
-        {/* Legend */}
-        <div className="flex-1 space-y-3 w-full">
+        <div className="flex-1 space-y-2.5 w-full min-w-0">
           {spending.slice(0, 4).map((s) => (
-            <div key={s.category} className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-3 h-3 rounded-full"
+            <div key={s.category} className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: s.color }}
                 />
-                <span className="text-xs font-bold">{s.category}</span>
+                <span className="text-xs font-medium text-stone-700 dark:text-zinc-300 truncate">
+                  {s.category}
+                </span>
               </div>
-              <span className="text-xs font-black">{s.percentage}%</span>
+              <span className="text-xs font-semibold font-mono tabular-nums text-stone-900 dark:text-zinc-100 shrink-0">
+                {s.percentage}%
+              </span>
             </div>
           ))}
-          {/* Others */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-700" />
-              <span className="text-xs font-bold">Others</span>
+
+          {othersPct > 0 && (
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-stone-300 dark:bg-zinc-600 shrink-0" />
+                <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+                  Lainnya
+                </span>
+              </div>
+              <span className="text-xs font-semibold font-mono tabular-nums text-stone-700 dark:text-zinc-300 shrink-0">
+                {othersPct}%
+              </span>
             </div>
-            <span className="text-xs font-black">
-              {100 - spending.slice(0, 4).reduce((sum, s) => sum + s.percentage, 0)}%
-            </span>
-          </div>
+          )}
         </div>
       </div>
     </div>

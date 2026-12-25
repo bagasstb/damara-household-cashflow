@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
 
 interface Cycle {
   id: string;
@@ -28,28 +28,30 @@ export default function CycleSelector({ cycles, activeCycleId }: CycleSelectorPr
   };
 
   if (cycles.length <= 1) {
-    // If there's only 1 cycle, no need for a dropdown
     return null;
   }
 
   return (
-    <div className="relative mt-1 inline-flex items-center gap-1.5">
-      <select
-        value={activeCycleId}
-        onChange={handleCycleChange}
-        disabled={isPending}
-        className={`appearance-none bg-slate-100 dark:bg-white/5 text-[10px] text-secondary dark:text-slate-300 font-bold uppercase tracking-[0.2em] py-1 pl-2 pr-6 rounded-md hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer outline-none border border-transparent focus:border-primary/50 ${
-          isPending ? "opacity-60 cursor-wait" : ""
-        }`}
-      >
-        {cycles.map((c) => (
-          <option key={c.id} value={c.id} className="text-slate-900 dark:text-slate-900 tracking-normal">
-            {c.name}
-          </option>
-        ))}
-      </select>
+    <div className="relative inline-flex items-center gap-1.5 min-w-0">
+      <div className="relative inline-flex items-center">
+        <select
+          value={activeCycleId}
+          onChange={handleCycleChange}
+          disabled={isPending}
+          className={`appearance-none bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/10 text-xs font-semibold text-stone-700 dark:text-zinc-200 py-1.5 pl-3 pr-7 rounded-full hover:bg-stone-100 dark:hover:bg-dark-elevated cursor-pointer outline-none focus:border-stone-400 dark:focus:border-white/25 transition-colors max-w-[140px] sm:max-w-none truncate ${
+            isPending ? "opacity-60 cursor-wait" : ""
+          }`}
+        >
+          {cycles.map((c) => (
+            <option key={c.id} value={c.id} className="text-stone-900 bg-white">
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="w-3.5 h-3.5 text-stone-400 dark:text-zinc-500 pointer-events-none absolute right-2.5" />
+      </div>
       {isPending && (
-        <Loader2 className="w-3.5 h-3.5 text-primary dark:text-blue-400 animate-spin shrink-0" />
+        <Loader2 className="w-3.5 h-3.5 text-stone-500 dark:text-zinc-400 animate-spin shrink-0" />
       )}
     </div>
   );

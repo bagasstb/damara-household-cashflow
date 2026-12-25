@@ -105,23 +105,23 @@ function NewCycleModal({ onClose, cycles }: NewCycleModalProps) {
 
       {/* Modal */}
       <div
-        className="relative w-full max-w-sm bg-white dark:bg-dark-surface rounded-[2.5rem] shadow-2xl border border-slate-200 dark:border-white/10 flex flex-col overflow-hidden"
+        className="relative w-full max-w-sm bg-white dark:bg-dark-surface rounded-2xl shadow-2xl border border-stone-200 dark:border-white/10 flex flex-col overflow-hidden"
         style={{ maxHeight: "90vh" }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-slate-100 dark:border-white/5 shrink-0">
+        <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-stone-100 dark:border-white/[0.08] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-primary/10 dark:bg-primary/20 rounded-xl flex items-center justify-center">
-              <CalendarRange className="w-5 h-5 text-primary dark:text-blue-400" />
+            <div className="w-9 h-9 bg-stone-100 dark:bg-dark-elevated rounded-xl flex items-center justify-center">
+              <CalendarRange className="w-4 h-4 text-stone-700 dark:text-zinc-200" />
             </div>
             <div>
-              <h2 className="text-base font-black tracking-tight text-slate-900 dark:text-white">
+              <h2 className="text-sm font-bold tracking-tight text-stone-900 dark:text-zinc-50">
                 {confirming ? "Konfirmasi Cycle" : "Pilih Bulan"}
               </h2>
-              <p className="text-[10px] text-secondary dark:text-slate-400 font-bold mt-0.5">
+              <p className="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">
                 {confirming
                   ? "Cek detail cycle sebelum dibuat"
-                  : "Bulan yang sudah ada cycle-nya tidak ditampilkan"}
+                  : "Bulan yang sudah ada tidak ditampilkan"}
               </p>
             </div>
           </div>
@@ -130,38 +130,38 @@ function NewCycleModal({ onClose, cycles }: NewCycleModalProps) {
               if (confirming) { setConfirming(false); return; }
               if (!isPending) onClose();
             }}
-            className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer text-slate-600 dark:text-white"
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-stone-100 dark:bg-dark-elevated hover:bg-stone-200 dark:hover:bg-white/10 transition-colors cursor-pointer text-stone-600 dark:text-zinc-300"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="px-6 py-5 overflow-y-auto flex-1">
+        <div className="px-5 py-5 overflow-y-auto flex-1">
           {!confirming ? (
             <>
               {next12.length === 0 ? (
                 <div className="text-center py-8">
-                  <p className="text-sm font-bold text-slate-400 dark:text-slate-500">
+                  <p className="text-sm font-medium text-stone-500 dark:text-zinc-400">
                     Semua bulan 12 bulan ke depan sudah punya cycle.
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-3 gap-2">
                   {next12.map((m) => {
                     const isSelected = selected?.year === m.year && selected?.month === m.month;
                     return (
                       <button
                         key={m.key}
                         onClick={() => setSelected({ year: m.year, month: m.month })}
-                        className={`flex flex-col items-center justify-center gap-0.5 py-3.5 rounded-2xl border-2 font-black transition-all cursor-pointer
+                        className={`flex flex-col items-center justify-center gap-0.5 py-3 rounded-xl border font-semibold transition-colors cursor-pointer
                           ${isSelected
-                            ? "bg-primary border-primary text-white shadow-lg shadow-primary/25 scale-[1.04]"
-                            : "bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-primary/50 hover:bg-primary/5 hover:scale-[1.02]"
+                            ? "bg-stone-900 border-stone-900 text-white dark:bg-white dark:border-white dark:text-black"
+                            : "bg-stone-50 dark:bg-dark-elevated border-stone-200/80 dark:border-white/[0.08] text-stone-800 dark:text-zinc-200 hover:border-stone-400 dark:hover:border-white/25"
                           }`}
                       >
                         <span className="text-sm tracking-tight">{MONTHS_ID[m.month - 1]}</span>
-                        <span className={`text-[10px] font-bold ${isSelected ? "text-white/70" : "text-slate-400 dark:text-slate-500"}`}>
+                        <span className={`text-xs font-mono ${isSelected ? "opacity-75" : "text-stone-500 dark:text-zinc-400"}`}>
                           {m.year}
                         </span>
                       </button>
@@ -172,10 +172,10 @@ function NewCycleModal({ onClose, cycles }: NewCycleModalProps) {
 
               {/* Preview pill */}
               {selected && preview && (
-                <div className="mt-4 p-3.5 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-200 dark:border-white/10 space-y-1">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">Preview Cycle Name</p>
-                  <p className="text-sm font-black text-slate-900 dark:text-white">{preview.name}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold">
+                <div className="mt-4 p-3.5 bg-stone-50 dark:bg-dark-elevated rounded-xl border border-stone-200/80 dark:border-white/[0.08] space-y-1">
+                  <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">Preview Cycle</p>
+                  <p className="text-sm font-bold text-stone-900 dark:text-zinc-50">{preview.name}</p>
+                  <p className="text-xs font-mono text-stone-600 dark:text-zinc-300">
                     {preview.start} → {preview.end}
                   </p>
                 </div>
@@ -183,29 +183,29 @@ function NewCycleModal({ onClose, cycles }: NewCycleModalProps) {
 
               {/* GID Input */}
               {selected && (
-                <div className="mt-3 space-y-1">
-                  <label className="block text-[10px] font-black uppercase text-secondary/60 dark:text-slate-400 tracking-wider">
+                <div className="mt-3 space-y-1.5">
+                  <label className="block text-xs font-medium text-stone-600 dark:text-zinc-300">
                     Google Sheet Tab GID (Opsional)
                   </label>
                   <input
                     type="text"
-                    placeholder="Contoh: 1132619206"
+                    placeholder="Contoh: 1119479481"
                     value={gid}
                     onChange={(e) => setGid(e.target.value)}
-                    className="w-full h-11 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl px-4 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="w-full h-11 bg-stone-50 dark:bg-dark-elevated border border-stone-200 dark:border-white/10 rounded-xl px-3.5 text-sm font-mono text-stone-900 dark:text-zinc-50 focus:outline-none focus:border-stone-500 dark:focus:border-white/30 placeholder:text-stone-400 dark:placeholder:text-zinc-500"
                   />
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-                    Didapat dari URL tab Google Sheet (contoh: <span className="font-mono font-bold">...&gid=1132619206</span>)
+                  <p className="text-xs text-stone-500 dark:text-zinc-400">
+                    Didapat dari URL tab Sheet (<span className="font-mono">...&gid=...</span>)
                   </p>
                 </div>
               )}
 
               {/* Budget copy notice */}
               {selected && (
-                <div className="mt-3 flex items-start gap-2.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl px-4 py-3">
+                <div className="mt-3 flex items-start gap-2.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 rounded-xl px-3.5 py-2.5">
                   <Copy className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
-                  <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 leading-relaxed">
-                    Budget limits dari cycle sebelumnya akan otomatis disalin ke cycle baru.
+                  <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                    Budget limits dari cycle sebelumnya akan otomatis disalin.
                   </p>
                 </div>
               )}
@@ -214,7 +214,7 @@ function NewCycleModal({ onClose, cycles }: NewCycleModalProps) {
               <button
                 onClick={() => setConfirming(true)}
                 disabled={!selected}
-                className="mt-4 w-full h-12 rounded-2xl text-sm font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer bg-primary hover:bg-blue-700 text-white shadow-lg shadow-primary/20 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="mt-4 w-full h-11 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer bg-stone-900 hover:bg-stone-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Lanjut <ChevronRight className="w-4 h-4" />
               </button>
@@ -223,33 +223,33 @@ function NewCycleModal({ onClose, cycles }: NewCycleModalProps) {
             /* ── Confirmation screen ── */
             <div className="space-y-4">
               <div className="space-y-3">
-                <div className="p-4 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-200 dark:border-white/10 space-y-2">
+                <div className="p-4 bg-stone-50 dark:bg-dark-elevated rounded-xl border border-stone-200/80 dark:border-white/[0.08] space-y-2.5">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Nama Cycle</p>
-                    <p className="text-base font-black text-slate-900 dark:text-white">{preview?.name}</p>
+                    <p className="text-xs font-medium text-stone-500 dark:text-zinc-400 mb-0.5">Nama Cycle</p>
+                    <p className="text-base font-bold text-stone-900 dark:text-zinc-50">{preview?.name}</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-white/10">
+                  <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-stone-200/80 dark:border-white/[0.08]">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Start</p>
-                      <p className="text-xs font-black text-slate-700 dark:text-slate-200">{preview?.start}</p>
+                      <p className="text-xs font-medium text-stone-500 dark:text-zinc-400 mb-0.5">Start</p>
+                      <p className="text-xs font-mono font-semibold text-stone-800 dark:text-zinc-200">{preview?.start}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">End</p>
-                      <p className="text-xs font-black text-slate-700 dark:text-slate-200">{preview?.end}</p>
+                      <p className="text-xs font-medium text-stone-500 dark:text-zinc-400 mb-0.5">End</p>
+                      <p className="text-xs font-mono font-semibold text-stone-800 dark:text-zinc-200">{preview?.end}</p>
                     </div>
                   </div>
                   {gid && (
-                    <div className="pt-2 border-t border-slate-200 dark:border-white/10">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Google Sheet GID</p>
-                      <p className="text-xs font-mono font-black text-slate-700 dark:text-slate-200">{gid}</p>
+                    <div className="pt-2.5 border-t border-stone-200/80 dark:border-white/[0.08]">
+                      <p className="text-xs font-medium text-stone-500 dark:text-zinc-400 mb-0.5">Google Sheet GID</p>
+                      <p className="text-xs font-mono font-semibold text-stone-800 dark:text-zinc-200">{gid}</p>
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-start gap-2.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl px-4 py-3">
+                <div className="flex items-start gap-2.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 rounded-xl px-3.5 py-2.5">
                   <Copy className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
-                  <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 leading-relaxed">
-                    Budget limits dari cycle sebelumnya akan otomatis disalin ke cycle baru.
+                  <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                    Budget limits dari cycle sebelumnya akan otomatis disalin.
                   </p>
                 </div>
               </div>
@@ -257,18 +257,18 @@ function NewCycleModal({ onClose, cycles }: NewCycleModalProps) {
               <button
                 onClick={handleConfirm}
                 disabled={isPending || success}
-                className={`w-full h-12 rounded-2xl text-sm font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer
+                className={`w-full h-11 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer
                   ${success
-                    ? "bg-emerald-500 text-white"
-                    : "bg-primary hover:bg-blue-700 text-white shadow-lg shadow-primary/20 disabled:opacity-60"
+                    ? "bg-emerald-600 text-white"
+                    : "bg-stone-900 hover:bg-stone-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black disabled:opacity-60"
                   }`}
               >
                 {success ? (
-                  <><CheckCircle2 className="w-5 h-5" /> Cycle Dibuat!</>
+                  <><CheckCircle2 className="w-4 h-4" /> Cycle Dibuat!</>
                 ) : isPending ? (
-                  <><Loader2 className="w-5 h-5 animate-spin" /> Membuat...</>
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Membuat...</>
                 ) : (
-                  <><Plus className="w-5 h-5" /> Buat Cycle</>
+                  <><Plus className="w-4 h-4" /> Buat Cycle</>
                 )}
               </button>
             </div>
@@ -293,10 +293,11 @@ export default function NewCycleButton({ cycles = [] }: NewCycleButtonProps) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="w-11 h-11 flex items-center justify-center rounded-2xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition-all cursor-pointer"
+        className="w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-full bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/10 hover:bg-stone-100 dark:hover:bg-dark-elevated text-stone-600 dark:text-zinc-300 transition-colors cursor-pointer"
         title="New Cycle"
+        aria-label="New Cycle"
       >
-        <Plus className="w-5 h-5" />
+        <Plus className="w-4 h-4" />
       </button>
 
       {mounted && open && createPortal(

@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { RefreshCw } from "lucide-react";
 import { syncBudgetLimitsFromSheet } from "@/lib/sheet-import";
 
 export default function SyncLimitButton() {
@@ -23,11 +24,12 @@ export default function SyncLimitButton() {
     <button
       onClick={handleSync}
       disabled={isPending}
-      className={`text-[10px] font-black uppercase text-primary dark:text-blue-400 hover:underline ${
-        isPending ? "opacity-50 cursor-not-allowed animate-pulse" : ""
+      className={`inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100 cursor-pointer transition-colors ${
+        isPending ? "opacity-50 cursor-not-allowed" : ""
       }`}
     >
-      {isPending ? "Syncing..." : "Sync Limit"}
+      <RefreshCw className={`w-3.5 h-3.5 ${isPending ? "animate-spin" : ""}`} />
+      <span>{isPending ? "Syncing..." : "Sync Limit"}</span>
     </button>
   );
 }
