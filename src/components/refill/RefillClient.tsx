@@ -530,23 +530,8 @@ export default function RefillClient({ initialItems, tableMissing }: RefillClien
               <ChevronDown className="w-3 h-3 pointer-events-none absolute right-2 opacity-70" />
             </div>
 
-            {/* 1-tap Priority Toggle */}
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => handlePriorityToggle(item)}
-              title="Ubah prioritas"
-              className={`h-7 px-2.5 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${
-                isBuy
-                  ? "bg-stone-900 border-stone-900 text-white dark:bg-zinc-50 dark:border-zinc-50 dark:text-black"
-                  : "bg-stone-100/90 dark:bg-dark-elevated border-stone-200/70 dark:border-white/[0.08] text-stone-600 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-zinc-100"
-              }`}
-            >
-              {item.priority}
-            </button>
-
-            {/* Quick Bought button (BUY items only) */}
-            {isBuy && (
+            {/* Single contextual action: Sudah dibeli (BUY) / Perlu dibeli (NEXT MONTH) */}
+            {isBuy ? (
               <button
                 type="button"
                 disabled={isBusy}
@@ -554,7 +539,17 @@ export default function RefillClient({ initialItems, tableMissing }: RefillClien
                 className="h-7 px-2.5 rounded-full border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Check className="w-3 h-3" />
-                <span>Dibeli</span>
+                <span>Sudah dibeli</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => handlePriorityToggle(item)}
+                title="Tambahkan ke daftar beli"
+                className="h-7 px-2.5 rounded-full text-xs font-semibold border bg-stone-100/90 dark:bg-dark-elevated border-stone-200/80 dark:border-white/[0.08] text-stone-700 dark:text-zinc-300 hover:bg-stone-900 hover:text-white hover:border-stone-900 dark:hover:bg-zinc-50 dark:hover:text-black dark:hover:border-zinc-50 cursor-pointer transition-colors"
+              >
+                Perlu dibeli
               </button>
             )}
 
