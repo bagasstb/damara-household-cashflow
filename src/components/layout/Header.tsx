@@ -21,10 +21,10 @@ export default function Header({ cycles = [], activeCycle }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-50 bg-light-bg/85 dark:bg-black/85 backdrop-blur-xl border-b border-stone-200/70 dark:border-white/[0.08] px-4 md:px-8 py-3.5">
+    <header className="sticky top-0 z-50 bg-light-bg/85 dark:bg-black/85 backdrop-blur-xl border-b border-stone-200/70 dark:border-white/[0.08] px-4 md:px-8 py-3 md:py-3.5">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <h1 className="text-base md:text-lg font-bold tracking-tight text-stone-900 dark:text-zinc-50 whitespace-nowrap">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
+          <h1 className="text-sm sm:text-base md:text-lg font-bold tracking-tight text-stone-900 dark:text-zinc-50 leading-tight truncate">
             Household Cashflow
           </h1>
           {activeCycle && (

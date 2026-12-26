@@ -32,13 +32,13 @@ export default function CycleSelector({ cycles, activeCycleId }: CycleSelectorPr
   }
 
   return (
-    <div className="relative inline-flex items-center gap-1.5 min-w-0">
-      <div className="relative inline-flex items-center">
+    <div className="relative inline-flex items-center gap-1.5 min-w-0 max-w-full">
+      <div className="relative inline-flex items-center min-w-0 max-w-full">
         <select
           value={activeCycleId}
           onChange={handleCycleChange}
           disabled={isPending}
-          className={`appearance-none bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/10 text-xs font-semibold text-stone-700 dark:text-zinc-200 py-1.5 pl-3 pr-7 rounded-full hover:bg-stone-100 dark:hover:bg-dark-elevated cursor-pointer outline-none focus:border-stone-400 dark:focus:border-white/25 transition-colors max-w-[140px] sm:max-w-none truncate ${
+          className={`appearance-none bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/10 text-xs font-semibold text-stone-700 dark:text-zinc-200 py-1.5 pl-3 pr-7 rounded-full hover:bg-stone-100 dark:hover:bg-dark-elevated cursor-pointer outline-none focus:border-stone-400 dark:focus:border-white/25 transition-colors max-w-full sm:max-w-none truncate ${
             isPending ? "opacity-60 cursor-wait" : ""
           }`}
         >

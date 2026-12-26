@@ -85,7 +85,7 @@ export default function BudgetLimits({ budgets }: BudgetLimitsProps) {
         )}
 
         {currentSegment && (
-          <div className={`grid gap-3 ${currentSegment.items.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+          <div className={`grid gap-3 ${currentSegment.items.length > 1 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
             {currentSegment.items.map((budget) => (
               <BudgetCard
                 key={budget.id}
