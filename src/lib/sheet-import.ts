@@ -176,13 +176,68 @@ function parseDate(raw: string): string | null {
   return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
 }
 
-// Fetch and parse a single sheet's CSV
-async function fetchSheetRows(spreadsheetId: string, gid: string) {
-  const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&gid=${gid}`;
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Failed to fetch sheet gid=${gid}: ${res.status}`);
-  const text = await res.text();
-  return parseCSV(text);
+function getWebhookUrlForCycle(isVerticalLayout?: boolean): string | undefined {
+  const defaultWebhook = process.env.GOOGLE_SHEET_WEBHOOK_URL?.trim();
+  const webhook2027 = process.env.GOOGLE_SHEET_2027_WEBHOOK_URL?.trim() || defaultWebhook;
+  return isVerticalLayout ? webhook2027 : defaultWebhook;
+}
+
+async function postSheetRead(
+  webhookUrl: string | undefined,
+  payload: Record<string, unknown>
+): Promise<{ ok: boolean; data?: Record<string, unknown>; error?: string }> {
+  const secret = process.env.GOOGLE_SHEET_WEBHOOK_SECRET?.trim();
+  if (!webhookUrl || !secret) {
+    return { ok: false, error: "WEBHOOK_NOT_CONFIGURED" };
+  }
+
+  const res = await fetch(webhookUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ secret, ...payload }),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    return { ok: false, error: `HTTP ${res.status} from Apps Script` };
+  }
+
+  const result = (await res.json()) as Record<string, unknown>;
+  if (!result?.ok) {
+    return { ok: false, error: String(result?.error || "Unknown Apps Script error") };
+  }
+
+  return { ok: true, data: result };
+}
+
+// Fetch and parse a single sheet's rows (authenticated Apps Script first, transitional CSV fallback)
+async function fetchSheetRows(
+  spreadsheetId: string,
+  gid: string,
+  isVerticalLayout?: boolean
+): Promise<string[][]> {
+  const webhookUrl = getWebhookUrlForCycle(isVerticalLayout);
+  const webhookRes = await postSheetRead(webhookUrl, { action: "read_sheet", gid });
+
+  if (webhookRes.ok && Array.isArray(webhookRes.data?.rows)) {
+    return (webhookRes.data.rows as unknown[][]).map((r) =>
+      r.map((cell) => (cell === null || cell === undefined ? "" : String(cell)))
+    );
+  }
+
+  // Transitional fallback only before Apps Script adds read_sheet
+  if (
+    webhookRes.error === "Unknown action" ||
+    webhookRes.error === "WEBHOOK_NOT_CONFIGURED"
+  ) {
+    const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&gid=${gid}`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`Failed to fetch sheet gid=${gid}: ${res.status}`);
+    const text = await res.text();
+    return parseCSV(text);
+  }
+
+  throw new Error(`Failed to read sheet gid=${gid}: ${webhookRes.error}`);
 }
 
 // Minimal CSV parser (handles quoted fields)
@@ -260,7 +315,7 @@ export async function importFromGoogleSheet(): Promise<ImportResult> {
 
       // Fetch and parse sheet rows
       const spreadsheetId = sheet.spreadsheetId || SHEET_ID_2026;
-      const rows = await fetchSheetRows(spreadsheetId, sheet.gid);
+      const rows = await fetchSheetRows(spreadsheetId, sheet.gid, sheet.isVerticalLayout);
 
       // Detect "Keterangan" column index dynamically (handles hidden/empty Col A trimming by gviz)
       let descIdx = 2;
@@ -445,21 +500,52 @@ export async function syncBudgetLimitsFromSheet() {
     const targetCategories = sheet.isVerticalLayout
       ? verticalTargetCategories
       : legacyTargetCategories;
+    const entries = Object.entries(targetCategories);
+    const cells = entries.map(([, cell]) => cell);
 
-    for (const [catName, cell] of Object.entries(targetCategories)) {
+    // 1. Primary: batch authenticated read via Apps Script (supports Restricted sheets)
+    let cellValues: Record<string, string> | null = null;
+    try {
+      const webhookUrl = getWebhookUrlForCycle(sheet.isVerticalLayout);
+      const webhookRes = await postSheetRead(webhookUrl, {
+        action: "read_cells",
+        gid: sheet.gid,
+        cells,
+      });
+      if (webhookRes.ok && webhookRes.data?.values && typeof webhookRes.data.values === "object") {
+        cellValues = webhookRes.data.values as Record<string, string>;
+      } else if (
+        webhookRes.error !== "Unknown action" &&
+        webhookRes.error !== "WEBHOOK_NOT_CONFIGURED"
+      ) {
+        errors.push(`[${sheet.name}] Failed to read cells: ${webhookRes.error}`);
+        continue;
+      }
+    } catch (e: unknown) {
+      errors.push(`[${sheet.name}] Failed to read cells: ${e instanceof Error ? e.message : String(e)}`);
+      continue;
+    }
+
+    for (const [catName, cell] of entries) {
       const categoryId = categoryMap[catName];
       if (!categoryId) {
         errors.push(`[${sheet.name}] Category "${catName}" not found in DB`);
         continue;
       }
       try {
-        const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&gid=${sheet.gid}&range=${cell}:${cell}`;
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error(`Fetch failed ${res.status}`);
-        const text = await res.text();
+        let rawText: string;
+        if (cellValues) {
+          rawText = String(cellValues[cell] ?? "");
+        } else {
+          // Transitional fallback only before Apps Script adds read_cells
+          const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&gid=${sheet.gid}&range=${cell}:${cell}`;
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error(`Fetch failed ${res.status}`);
+          rawText = await res.text();
+        }
         // Use signed parse so negative sheet values (e.g. overflow from Jajan)
         // are correctly treated as 0 instead of flipped to a positive limit.
-        const parsedAmount = parseSignedAmount(text);
+        const parsedAmount = parseSignedAmount(rawText);
         // Always push an update — even 0 or negative becomes limit 0
         // so the budget card correctly reflects "no available budget".
         toUpdate.push({

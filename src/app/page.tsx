@@ -10,7 +10,7 @@ import ReimburseList from "@/components/dashboard/ReimburseList";
 import ImportMenuCard from "@/components/dashboard/ImportMenuCard";
 import { getDashboardData, getAllCycles } from "@/lib/services";
 import { getLatestSavingTotal } from "@/lib/saving-services";
-import { Gift, PiggyBank, BarChart3, Heart, Bell } from "lucide-react";
+import { Gift, PiggyBank, BarChart3, Heart, Bell, ShoppingBasket } from "lucide-react";
 
 function formatCycleRange(startDate?: string, endDate?: string): string | undefined {
   if (!startDate || !endDate) return undefined;
@@ -55,6 +55,7 @@ export default async function Home({
   const savingHref = savingTotal ? `/saving/${savingTotal.year}` : "/saving";
 
   const navPills = [
+    { href: "/refill", label: "Refill", icon: ShoppingBasket, iconClass: "text-teal-600 dark:text-teal-400" },
     { href: "/analisis", label: "Analisis", icon: BarChart3, iconClass: "text-blue-600 dark:text-blue-400" },
     { href: savingHref, label: "Saving", icon: PiggyBank, iconClass: "text-violet-600 dark:text-violet-400" },
     { href: "/thr", label: "THR", icon: Gift, iconClass: "text-emerald-600 dark:text-emerald-400" },
