@@ -187,3 +187,30 @@ export async function createCycle(input: CreateCycleInput): Promise<{ cycleId: s
   return { cycleId: newCycle.id };
 }
 
+export async function updateBudgetLimit(
+  budgetLimitId: string,
+  limitAmount: number
+): Promise<{ limit_amount: number }> {
+  if (!Number.isFinite(limitAmount) || limitAmount < 0) {
+    throw new Error("Nominal budget limit tidak valid.");
+  }
+
+  const normalized = Math.round(limitAmount);
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("budget_limits")
+    .update({ limit_amount: normalized })
+    .eq("id", budgetLimitId)
+    .select("limit_amount")
+    .single();
+
+  if (error || !data) {
+    console.error("Error updating budget limit:", error);
+    throw new Error("Gagal memperbarui budget limit.");
+  }
+
+  revalidatePath("/");
+  return { limit_amount: Number(data.limit_amount) };
+}
+
