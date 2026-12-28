@@ -14,12 +14,35 @@ import {
   Home,
   ReceiptText,
   Plane,
+  LayoutGrid,
   type LucideIcon,
 } from "lucide-react";
+
+export type CategoryAnimation =
+  | "pop"
+  | "swing"
+  | "sunrise"
+  | "clink"
+  | "tilt"
+  | "steam"
+  | "wiggle"
+  | "drive"
+  | "bounce"
+  | "flip"
+  | "wave"
+  | "popLid"
+  | "hop"
+  | "slide"
+  | "pulse"
+  | "takeoff";
+
+export const ALL_CATEGORY_ICON: LucideIcon = LayoutGrid;
 
 export interface CategoryConfig {
   name: string;
   icon: LucideIcon;
+  animation: CategoryAnimation;
+  iconActive: string;
   color: string;
   bgLight: string;
   bgDark: string;
@@ -34,6 +57,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Belanja",
     icon: ShoppingBag,
+    animation: "swing",
+    iconActive: "text-emerald-400 dark:text-emerald-600",
     color: "#10B981",
     bgLight: "bg-emerald-100",
     bgDark: "dark:bg-emerald-500/10",
@@ -46,6 +71,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Bfast",
     icon: Sunrise,
+    animation: "sunrise",
+    iconActive: "text-amber-400 dark:text-amber-600",
     color: "#F59E0B",
     bgLight: "bg-amber-100",
     bgDark: "dark:bg-amber-500/10",
@@ -58,6 +85,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Lunch",
     icon: Utensils,
+    animation: "clink",
+    iconActive: "text-orange-400 dark:text-orange-600",
     color: "#F97316",
     bgLight: "bg-orange-100",
     bgDark: "dark:bg-orange-500/10",
@@ -70,6 +99,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Dinner",
     icon: Moon,
+    animation: "tilt",
+    iconActive: "text-slate-300 dark:text-slate-600",
     color: "#64748B",
     bgLight: "bg-slate-100",
     bgDark: "dark:bg-slate-500/10",
@@ -82,6 +113,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Jajan",
     icon: Coffee,
+    animation: "steam",
+    iconActive: "text-indigo-400 dark:text-indigo-600",
     color: "#6366F1",
     bgLight: "bg-indigo-100",
     bgDark: "dark:bg-indigo-500/10",
@@ -94,6 +127,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Jajan Bagas",
     icon: Coffee,
+    animation: "steam",
+    iconActive: "text-purple-400 dark:text-purple-600",
     color: "#8B5CF6",
     bgLight: "bg-purple-100",
     bgDark: "dark:bg-purple-500/10",
@@ -106,6 +141,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Jajan Dean",
     icon: Coffee,
+    animation: "steam",
+    iconActive: "text-pink-400 dark:text-pink-600",
     color: "#EC4899",
     bgLight: "bg-pink-100",
     bgDark: "dark:bg-pink-500/10",
@@ -118,6 +155,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Bensin",
     icon: Fuel,
+    animation: "wiggle",
+    iconActive: "text-red-400 dark:text-red-600",
     color: "#EF4444",
     bgLight: "bg-red-100",
     bgDark: "dark:bg-red-500/10",
@@ -130,6 +169,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Transport Bagas",
     icon: Car,
+    animation: "drive",
+    iconActive: "text-sky-400 dark:text-sky-600",
     color: "#0284C7",
     bgLight: "bg-sky-100",
     bgDark: "dark:bg-sky-500/10",
@@ -142,6 +183,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Transport Dean",
     icon: Car,
+    animation: "drive",
+    iconActive: "text-teal-400 dark:text-teal-600",
     color: "#0D9488",
     bgLight: "bg-teal-100",
     bgDark: "dark:bg-teal-500/10",
@@ -154,6 +197,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Laundry",
     icon: Shirt,
+    animation: "bounce",
+    iconActive: "text-blue-400 dark:text-blue-600",
     color: "#3B82F6",
     bgLight: "bg-blue-100",
     bgDark: "dark:bg-blue-500/10",
@@ -166,6 +211,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Cicilan",
     icon: CreditCard,
+    animation: "flip",
+    iconActive: "text-rose-400 dark:text-rose-600",
     color: "#9D174D",
     bgLight: "bg-rose-100",
     bgDark: "dark:bg-rose-500/10",
@@ -178,6 +225,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "WIFI",
     icon: Wifi,
+    animation: "wave",
+    iconActive: "text-teal-400 dark:text-teal-600",
     color: "#14B8A6",
     bgLight: "bg-teal-100",
     bgDark: "dark:bg-teal-500/10",
@@ -190,6 +239,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Gift",
     icon: Gift,
+    animation: "popLid",
+    iconActive: "text-red-400 dark:text-red-600",
     color: "#F43F5E",
     bgLight: "bg-red-100",
     bgDark: "dark:bg-red-500/10",
@@ -202,6 +253,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Household",
     icon: Home,
+    animation: "hop",
+    iconActive: "text-violet-400 dark:text-violet-600",
     color: "#8B5CF6",
     bgLight: "bg-violet-100",
     bgDark: "dark:bg-violet-500/10",
@@ -214,6 +267,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Tagihan Rumah",
     icon: ReceiptText,
+    animation: "slide",
+    iconActive: "text-amber-400 dark:text-amber-600",
     color: "#F59E0B",
     bgLight: "bg-amber-100",
     bgDark: "dark:bg-amber-500/10",
@@ -226,6 +281,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Self-care",
     icon: Heart,
+    animation: "pulse",
+    iconActive: "text-rose-400 dark:text-rose-600",
     color: "#F43F5E",
     bgLight: "bg-rose-100",
     bgDark: "dark:bg-rose-500/10",
@@ -238,6 +295,8 @@ export const CATEGORIES: CategoryConfig[] = [
   {
     name: "Travel",
     icon: Plane,
+    animation: "takeoff",
+    iconActive: "text-cyan-400 dark:text-cyan-600",
     color: "#06B6D4",
     bgLight: "bg-cyan-100",
     bgDark: "dark:bg-cyan-500/10",

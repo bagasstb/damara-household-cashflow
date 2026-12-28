@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Check, Loader2, Pencil, X } from "lucide-react";
+import { Check, Loader2, Pencil, Wallet, X } from "lucide-react";
 import type { BudgetLimit } from "@/types";
+import { getCategoryConfig } from "@/lib/utils/constants";
 import { formatCurrency, formatCompact } from "@/lib/utils/formatCurrency";
 import { updateBudgetLimit } from "@/lib/actions";
 import { Toast, type ToastType } from "@/components/ui/Toast";
@@ -12,10 +13,10 @@ interface BudgetCardProps {
   accentColor?: "blue" | "pink" | "emerald";
 }
 
-const DOT_COLORS = {
-  blue: "bg-blue-500",
-  pink: "bg-pink-500",
-  emerald: "bg-emerald-500",
+const ICON_COLORS = {
+  blue: "text-blue-500",
+  pink: "text-pink-500",
+  emerald: "text-emerald-500",
 };
 
 const BAR_COLORS = {
@@ -44,6 +45,11 @@ export default function BudgetCard({ budget, accentColor = "blue" }: BudgetCardP
       : spent > 0
       ? 100
       : 0;
+
+  const catConfig =
+    getCategoryConfig(budget.category?.name ?? "") ??
+    getCategoryConfig(budget.label);
+  const Icon = catConfig?.icon ?? Wallet;
 
   const startEditing = () => {
     setInputValue(
@@ -99,13 +105,15 @@ export default function BudgetCard({ budget, accentColor = "blue" }: BudgetCardP
         />
       )}
 
-      {/* Row 1: Dot + full label | spent / editable limit */}
+      {/* Row 1: Icon + full label | spent / editable limit */}
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span
-            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-              isOverLimit ? "bg-rose-500" : DOT_COLORS[accentColor]
+          <Icon
+            aria-hidden="true"
+            className={`w-3.5 h-3.5 shrink-0 ${
+              isOverLimit ? "text-rose-500" : ICON_COLORS[accentColor]
             }`}
+            strokeWidth={2}
           />
           <h3 className="text-xs font-semibold text-stone-700 dark:text-zinc-200 leading-snug">
             {budget.label}

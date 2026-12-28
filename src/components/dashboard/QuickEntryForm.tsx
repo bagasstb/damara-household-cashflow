@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowRight, Calendar, CheckCircle2, ChevronDown, Loader2, Plus } from "lucide-react";
 import { CATEGORIES, CHANNELS } from "@/lib/utils/constants";
 import { formatDate, formatDateFull } from "@/lib/utils/formatCurrency";
+import { playTapSound } from "@/lib/utils/tapSound";
 import { addTransaction } from "@/lib/actions";
 
 const QUICK_AMOUNTS = [
@@ -416,6 +417,9 @@ export default function QuickEntryForm({
         <button
           type="submit"
           disabled={isPending}
+          onClick={() => {
+            if (displayAmount) playTapSound();
+          }}
           className="w-full h-12 bg-stone-900 hover:bg-stone-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black font-semibold text-sm rounded-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:active:scale-100 mt-1"
         >
           {isPending ? (

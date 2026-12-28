@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Home, User, type LucideIcon } from "lucide-react";
 import type { BudgetLimit } from "@/types";
 import BudgetCard from "./BudgetCard";
 import SyncLimitButton from "./SyncLimitButton";
@@ -31,13 +32,14 @@ export default function BudgetLimits({ budgets }: BudgetLimitsProps) {
   const allSegments: {
     key: SegmentKey;
     label: string;
-    dot: string;
+    icon: LucideIcon;
+    iconColor: string;
     accent: "blue" | "pink" | "emerald";
     items: BudgetLimit[];
   }[] = [
-    { key: "bagas", label: "Bagas", dot: "bg-blue-500", accent: "blue", items: bagasBudgets },
-    { key: "dean", label: "Dean", dot: "bg-pink-500", accent: "pink", items: deanBudgets },
-    { key: "shared", label: "Shared", dot: "bg-emerald-500", accent: "emerald", items: sharedBudgets },
+    { key: "bagas", label: "Bagas", icon: User, iconColor: "text-blue-500", accent: "blue", items: bagasBudgets },
+    { key: "dean", label: "Dean", icon: User, iconColor: "text-pink-500", accent: "pink", items: deanBudgets },
+    { key: "shared", label: "Shared", icon: Home, iconColor: "text-emerald-500", accent: "emerald", items: sharedBudgets },
   ];
   const segments = allSegments.filter((s) => s.items.length > 0);
 
@@ -65,6 +67,7 @@ export default function BudgetLimits({ budgets }: BudgetLimitsProps) {
           <div className="bg-stone-200/60 dark:bg-dark-surface border border-stone-200/70 dark:border-white/[0.08] p-1 rounded-full flex">
             {segments.map((seg) => {
               const isActive = currentSegment?.key === seg.key;
+              const SegIcon = seg.icon;
               return (
                 <button
                   key={seg.key}
@@ -76,7 +79,11 @@ export default function BudgetLimits({ budgets }: BudgetLimitsProps) {
                       : "text-stone-500 dark:text-zinc-400 hover:text-stone-800 dark:hover:text-zinc-200"
                   }`}
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${seg.dot}`} />
+                  <SegIcon
+                    aria-hidden="true"
+                    className={`w-3.5 h-3.5 shrink-0 ${seg.iconColor}`}
+                    strokeWidth={2}
+                  />
                   {seg.label}
                 </button>
               );
@@ -102,7 +109,7 @@ export default function BudgetLimits({ budgets }: BudgetLimitsProps) {
         {bagasBudgets.length > 0 && (
           <div className="space-y-2.5">
             <h3 className="text-xs font-semibold text-stone-500 dark:text-zinc-400 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
+              <User aria-hidden="true" className="w-3.5 h-3.5 text-blue-500" strokeWidth={2} />
               Personal (Bagas)
             </h3>
             <div className="grid grid-cols-1 gap-3">
@@ -116,7 +123,7 @@ export default function BudgetLimits({ budgets }: BudgetLimitsProps) {
         {deanBudgets.length > 0 && (
           <div className="space-y-2.5">
             <h3 className="text-xs font-semibold text-stone-500 dark:text-zinc-400 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-pink-500" />
+              <User aria-hidden="true" className="w-3.5 h-3.5 text-pink-500" strokeWidth={2} />
               Personal (Dean)
             </h3>
             <div className="grid grid-cols-1 gap-3">
@@ -130,7 +137,7 @@ export default function BudgetLimits({ budgets }: BudgetLimitsProps) {
         {sharedBudgets.length > 0 && (
           <div className="space-y-2.5 md:col-span-2">
             <h3 className="text-xs font-semibold text-stone-500 dark:text-zinc-400 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <Home aria-hidden="true" className="w-3.5 h-3.5 text-emerald-500" strokeWidth={2} />
               Shared / Household
             </h3>
             <div className="grid grid-cols-2 gap-3">
