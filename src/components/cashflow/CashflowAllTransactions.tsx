@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/utils/constants";
+import { formatCurrency } from "@/lib/utils/formatCurrency";
 import type { Transaction } from "@/types";
 import CategoryFilter from "@/components/dashboard/CategoryFilter";
 import TransactionTable from "@/components/dashboard/TransactionTable";
@@ -23,6 +24,8 @@ export default function CashflowAllTransactions({
     if (activeFilter === "all") return true;
     return t.category?.name.toLowerCase() === activeFilter;
   });
+
+  const filteredTotal = filteredTransactions.reduce((sum, t) => sum + t.amount, 0);
 
   return (
     <div className="space-y-6">
@@ -49,15 +52,25 @@ export default function CashflowAllTransactions({
             <p className="font-black text-sm uppercase tracking-wider">Tidak ada transaksi</p>
           </div>
         ) : (
-          filteredTransactions.map((tx, index) => {
-            const formattedDate = tx.date.split("T")[0];
-            const prevDate =
-              index > 0 ? filteredTransactions[index - 1].date.split("T")[0] : null;
-            const showDate = formattedDate !== prevDate;
-            return (
-              <TransactionCard key={tx.id} transaction={tx} showDate={showDate} />
-            );
-          })
+          <>
+            <div className="bg-white dark:bg-dark-surface border border-stone-200/80 dark:border-white/[0.08] rounded-xl px-4 py-3 flex items-center justify-between text-xs">
+              <span className="font-medium text-stone-500 dark:text-zinc-400">
+                {filteredTransactions.length} transaksi
+              </span>
+              <span className="font-mono tabular-nums font-semibold text-stone-900 dark:text-zinc-100">
+                Total: Rp {formatCurrency(filteredTotal)}
+              </span>
+            </div>
+            {filteredTransactions.map((tx, index) => {
+              const formattedDate = tx.date.split("T")[0];
+              const prevDate =
+                index > 0 ? filteredTransactions[index - 1].date.split("T")[0] : null;
+              const showDate = formattedDate !== prevDate;
+              return (
+                <TransactionCard key={tx.id} transaction={tx} showDate={showDate} />
+              );
+            })}
+          </>
         )}
       </div>
     </div>
